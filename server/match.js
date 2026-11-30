@@ -31,7 +31,7 @@ export class Match {
     this.partOpen = this.map.containers.map(c => new Uint8Array(c.parts || 1));
     this.containerOpen = new Uint8Array(this.map.containers.length);
     this.keysCollected = [];            // histórico de chaves apanhadas (quem/quando)
-    this.keysNeeded = this.phaseCfg.keys;
+    this.keysNeeded = MAX_PHASE - Math.max(1, Math.min(MAX_PHASE, phase)) + 1; // v1.2: UMA chave por fase (3 na campanha completa)
     this.deposited = 0;                 // chaves já colocadas na porta de saída (por qualquer jogador)
     this.knocked = new Uint8Array(this.map.knockables.length);   // 1 = caído
     this.wobbleT = new Float64Array(this.map.knockables.length).fill(-1e9); // último balanço
@@ -70,7 +70,8 @@ export class Match {
     }
     for (const o of inside.concat(surf)) { if (chosen.length >= this.keysNeeded) break; if (!chosen.includes(o)) chosen.push(o); }
     // estado de cada chave: placed (no lugar) → carried (com um jogador) → deposited (na porta)
-    this.keys = chosen.map((o, i) => ({ id: i, spot: o, state: 'placed', by: null }));
+    // v1.2: só a chave da fase atual existe no mapa ('placed'); as próximas ficam 'dormant' e aparecem depois do apagão
+    this.keys = chosen.map((o, i) => ({ id: i, spot: o, state: i === 0 ? 'placed' : 'dormant', by: null }));
     this.keyContainers = chosen.filter(o => o.type === 'part').map(o => o.c);
   }
   // posição de mundo da chave (para checagem de distância e diagnóstico)
@@ -315,10 +316,47 @@ export class Match {
       c.sus.clear(); c.detectT.clear(); c.pendingSounds = [];
       if (['chase', 'attack', 'alert', 'stalk', 'hear', 'investigate', 'search'].includes(c.state)) { c.target = null; c.path = null; c.pickPatrol(); }
     }
+    if (c) this.relocateCreatureIfClose();
     this.phaseLog = (this.phaseLog || []).concat([{ phase: np, t: +this.t.toFixed(1), by: by ? by.id : null }]);
     this.pre = { stage: 'intro', left: BLACKOUT.seconds, ready: new Set(), blackout: true, waited: 0 };
     const cfg = PHASES[np];
     this.emit({ type: 'phase', phase: np, title: cfg.title, card: cfg.wake, blackout: BLACKOUT.seconds, by: by ? by.id : null, name: by ? by.name : null });
+  }
+  // v1.2: no apagão a criatura congela onde está. Se ela estiver em cima de alguém (perto ou vendo/caçando um
+  // jogador), é levada para o ponto da casa mais distante de todos os jogadores (ninguém mais é teleportado).
+  relocateCreatureIfClose() {
+    const c = this.creature; if (!c) return false;
+    const alive = [...this.players.values()].filter(p => p.alive && !p.escaped && p.connected);
+    if (!alive.length) return false;
+    const LV = 6; // cada andar de diferença conta como ~6 m
+    const dist = (x, z, L, p) => Math.hypot(x - p.x, z - p.z) + Math.abs(L - p.level) * LV;
+    const hunting = ['chase', 'attack', 'alert', 'stalk', 'kill'].includes(c.state);
+    const close = alive.some(p => dist(c.x, c.z, c.level, p) < 9 || (p.level === c.level && Math.hypot(p.x - c.x, p.z - c.z) < 12 && this.world.noWallBetween(c.level, c.x, c.z, p.x, p.z)));
+    if (!close && !hunting) return false;
+    let best = null, bestD = -1;
+    for (const r of this.map.rooms) {
+      if (r.type === 'stairs') continue;
+      for (let k = 0; k < 6; k++) {
+        const x = (r.x0 + 1 + this.rng.next() * Math.max(0, r.x1 - r.x0 - 1)) * CELL, z = (r.z0 + 1 + this.rng.next() * Math.max(0, r.z1 - r.z0 - 1)) * CELL;
+        if (!this.world.circleFree(r.level, x, z, 0.55)) continue;
+        const d = Math.min(...alive.map(p => dist(x, z, r.level, p)));
+        if (d > bestD) { bestD = d; best = { x, z, level: r.level }; }
+        break;
+      }
+    }
+    if (!best) return false;
+    c.x = best.x; c.z = best.z; c.level = best.level; c.y = this.world.floorY(best.level, best.x, best.z);
+    c.path = null; c.speed = 0; c.target = null; c.trace = [];
+    c.pickPatrol();
+    this.relocated = (this.relocated || 0) + 1;
+    return true;
+  }
+  // v1.2: depois do apagão a chave da nova fase aparece num lugar aleatório da casa
+  activateNextKey() {
+    const k = this.keys.find(q => q.state === 'dormant'); if (!k) return null;
+    k.state = 'placed';
+    this.emit({ type: 'keyspawn', key: k.id, spot: k.spot, state: 'placed' });
+    return k;
   }
   // ---------- criatura → mundo ----------
   creatureOpensDoor(id) {
@@ -367,7 +405,9 @@ export class Match {
       this.pre.left -= dt;
       if (this.pre.left > 0) return;
       const wasBlackout = this.pre.blackout;
-      this.pre = null; this.emit({ type: 'begin', blackout: !!wasBlackout });
+      this.pre = null;
+      if (wasBlackout) this.activateNextKey();
+      this.emit({ type: 'begin', blackout: !!wasBlackout });
       if (wasBlackout) this.creatureSound('roar'); // as luzes voltam… e ela grita em algum lugar da casa
     }
     this.t += dt;

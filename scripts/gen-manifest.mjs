@@ -136,8 +136,8 @@ const shipped = SHIPPED.map(s => { const p = pick(s.name, s.scope); return p ? {
 const credits = {
   generated: new Date().toISOString(),
   authorship: {
-    design: 'Direção criativa, conceito, história, personagens, mecânicas e decisões de design: Gabriel (Bandock)',
-    production: 'Programação, gráficos procedurais, áudio procedural e build: produzidos com auxílio de IA (Hark), sob a direção do Gabriel',
+    design: 'Criação, direção, conceito, história, personagens, mecânicas e design: Gabriel (Bandock)',
+    production: 'Desenvolvido na EVA ENGINE, criada por Gabriel (Bandock). Programação e criação de modelos feitas por Gabriel com auxílio de ferramentas de inteligência artificial, entre elas a EVA (Entidade Virtual Adaptativa), assistente pessoal de IA que ele cria desde o início da faculdade de Inteligência Artificial e que está integrada à EVA ENGINE',
   },
   assetsNote: 'O jogo (navegador e app) não usa fontes, imagens, modelos ou sons de terceiros: modelos, texturas, música e efeitos são gerados por código. Fontes do sistema (Georgia, Arial/Helvetica, monospace). As fontes abaixo aparecem só nas artes do instalador.',
   main: [

@@ -152,9 +152,9 @@ export class FilesOverlay {
     this.pathEl.textContent = 'NÃO SE MEXA! › Autoria';
     const a = (this.credits && this.credits.authorship) || {};
     this.body.innerHTML = `<div class="fx-card fx-auth"><h3>Autoria e proveniência</h3>
-      <p><b>${esc(a.design || 'Direção criativa, conceito, história, personagens, mecânicas e decisões de design: Gabriel (Bandock)')}</b></p>
-      <p>${esc(a.production || 'Programação, gráficos procedurais, áudio procedural e build: produzidos com auxílio de IA (Hark), sob a direção do Gabriel')}</p>
-      <p class="fx-muted">A IA foi uma ferramenta: o Gabriel decidiu o que o jogo é, como funciona e o que entra; o código e os recursos procedurais foram produzidos com auxílio de IA a partir dessas decisões.</p>
+      <p><b>${esc(a.design || 'Criação, direção, conceito, história, personagens, mecânicas e design: Gabriel (Bandock)')}</b></p>
+      <p>${esc(a.production || 'Desenvolvido na EVA ENGINE, criada por Gabriel (Bandock). Programação e criação de modelos feitas por Gabriel com auxílio de ferramentas de inteligência artificial, entre elas a EVA (Entidade Virtual Adaptativa), assistente pessoal de IA que ele cria desde o início da faculdade de Inteligência Artificial e que está integrada à EVA ENGINE')}</p>
+      <p class="fx-muted">A IA foi uma ferramenta de apoio: o Gabriel decidiu o que o jogo é, como funciona e o que entra, e conduziu o desenvolvimento na EVA ENGINE com a EVA como assistente.</p>
       <h3>O que estes arquivos comprovam</h3>
       <ul><li><b>Original e feito para este projeto:</b> cada arquivo listado aqui foi criado para o NÃO SE MEXA!.</li>
       <li><b>Procedural:</b> a mansão, os móveis, a criatura, as texturas, a música e os efeitos sonoros são gerados por código em tempo real.</li>

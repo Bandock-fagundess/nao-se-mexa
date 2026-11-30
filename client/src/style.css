@@ -439,3 +439,8 @@ body.e2e .screen.on, body.e2e .screen.out, body.e2e .menu-buttons > *, body.e2e 
 #filesOverlay .fx-status { padding: 5px 12px; font-size: 11px; color: rgba(220,205,185,.5); border-top: 1px solid rgba(232,220,200,.1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 #filesOverlay a { color: #e8b070; }
 #filesOverlay .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+/* v1.2: apagão = olho fechando (pálpebras) */
+#blackout .bo-lid { position: absolute; left: -5%; right: -5%; height: 55%; background: radial-gradient(ellipse at 50% 100%, #050302 55%, #000 100%); box-shadow: 0 0 60px 40px #000; will-change: transform; }
+#blackout .bo-lid.top { top: 0; border-radius: 0 0 50% 50% / 0 0 30% 30%; transform: translateY(-105%); }
+#blackout .bo-lid.bottom { bottom: 0; border-radius: 50% 50% 0 0 / 30% 30% 0 0; transform: translateY(105%); }
+#blackout .bo-text { z-index: 2; }

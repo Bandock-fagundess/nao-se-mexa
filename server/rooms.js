@@ -47,7 +47,7 @@ export class RoomManager {
       case 'seed': if (room.test && room.hostId === pid) { room.nextSeed = String(msg.seed || '').slice(0, 40) || null; this.broadcastRoom(room); } break;
       case 'start': this.start(room, pid, msg); break;
       case 'restart': if (room.hostId === pid && (room.state === 'ended' || room.test)) {
-        if (room.test) { if (msg.phase && PHASES[msg.phase]) room.phase = msg.phase; }
+        if (room.test) { /* v1.2: 'jogar de novo' recomeça na fase ESCOLHIDA (não na fase em que morreu) */ room.phase = (room.match && room.match.startPhase) || room.phase; }
         else this.advancePhase(room, msg);
         room.nextSeed = (msg.seed && room.test) ? String(msg.seed).slice(0, 40) : null; this.startMatch(room);
       } break;

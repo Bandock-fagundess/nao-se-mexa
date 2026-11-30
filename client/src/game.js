@@ -46,7 +46,7 @@ export class Game {
     this.genVersionOk = this.gen.version === GEN_VERSION;
     this.map = generateFromParams(this.gen);
     // v3: cena "acordando" — parado até o servidor liberar ('begin')
-    this.frozen = !!(msg.state && msg.state.pre); this.wakeCam = null;
+    this.frozen = !!(msg.state && msg.state.pre); this.blackoutOn = !!(msg.state && msg.state.pre && msg.state.pre.blackout); this.wakeCam = null;
     this.hashOk = this.genVersionOk && this.map.hash === msg.mapHash;
     this.world = new World(this.map);
     const M = app.M;
@@ -181,16 +181,18 @@ export class Game {
       }
       case 'go': this.wakeCam = { t0: performance.now(), dur: (e.intro || 8) * 1000 }; if (this.app.onWakeGo) this.app.onWakeGo(this, e.intro); break;
       case 'begin':
-        this.frozen = false; this.wakeCam = null;
+        this.frozen = false; this.wakeCam = null; this.blackoutOn = false;
         if (e.blackout) { if (this.app.onBlackoutEnd) this.app.onBlackoutEnd(this); }
         else if (this.app.onWakeEnd) this.app.onWakeEnd(this);
         break;
       // v1.1: chave colocada → apagão para todos → próxima fase (mesma partida)
       case 'phase':
-        this.phase = e.phase; this.frozen = true;
+        this.phase = e.phase; this.frozen = true; this.blackoutOn = true; // v1.2: no apagão a câmera NÃO cai no chão
         this.p.vx = this.p.vz = 0;
         if (this.app.onPhase) this.app.onPhase(this, e);
         break;
+      // v1.2: depois do apagão a chave da nova fase aparece em algum lugar da casa
+      case 'keyspawn': this.setupKey({ id: e.key, spot: e.spot, state: 'placed' }); break;
       case 'exit': this.exitOpen = true; this.world.exitOpen = true; V.exit.open = true; this.toast(`${e.by === this.myId ? 'Você destrancou' : e.name + ' destrancou'} a saída! Fujam!`, 'key'); break;
       case 'death': {
         // v2: a morte de um colega NÃO é anunciada — só quem achar o corpo fica sabendo.
@@ -347,7 +349,7 @@ export class Game {
         cam.position.x += (Math.random() - 0.5) * 0.06 * (1 - k); cam.position.y += (Math.random() - 0.5) * 0.06 * (1 - k);
       } else {
         // v3: acordando — começa caído/encolhido, olhando um pouco para cima, e vai se levantando
-        const wl = this.wakeCam ? 1 - smoothK(wk) : (this.frozen ? 1 : 0);
+        const wl = this.wakeCam ? 1 - smoothK(wk) : (this.frozen && !this.blackoutOn ? 1 : 0);
         cam.position.set(p.x, p.y + eye + bob + p.jumpY - wl * 1.05, p.z);
         cam.rotation.set(p.pitch + wl * 0.42, p.yaw + wl * 0.25, wl * 0.32, 'YXZ');
       }
@@ -368,7 +370,7 @@ export class Game {
     updateExterior(this.view.exterior, cam, this.t); // v6: céu segue a câmera; postes piscando
     for (const fl of this.view.flames) { fl.scale.y = 0.8 + 0.3 * Math.sin(this.t * 11 + fl.id) * Math.sin(this.t * 4.3 + fl.id); fl.rotation.y += dt * 0.6; }
     // ----- lanterna local -----
-    const showHand = active && (!this.frozen || wk > 0.85);
+    const showHand = active && (!this.frozen || this.blackoutOn || wk > 0.85);
     this.hand.root.visible = showHand;
     // v1.1 (desempenho): vetores reaproveitados (antes 4 alocações por quadro)
     const V = this._v ||= { f: new THREE.Vector3(), r: new THREE.Vector3(), u: new THREE.Vector3(), l: new THREE.Vector3() };

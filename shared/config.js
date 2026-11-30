@@ -32,13 +32,13 @@ export const T = { VOID: 0, FLOOR: 1, WALL: 2, DOOR: 3, STAIR: 4, LOW: 5, TALL: 
 export const PHASES = {
   // v2: sempre 3 chaves por casa (depositadas na porta por qualquer jogador, em parcelas)
   // v1.1: as fases avançam DENTRO da mesma partida: cada chave colocada na porta → apagão → próxima fase
-  1: { keys: 3, vision: true, hearing: false, smell: false, title: 'FASE 1 — A CRIATURA VÊ', wake: ['FASE 1 — ELA VÊ.', 'Não se mexa quando ela olhar.'] },
-  2: { keys: 3, vision: true, hearing: true, smell: false, title: 'FASE 2 — A CRIATURA ESCUTA', wake: ['FASE 2 — ELA OUVE.', 'Agora ela também escuta. Faça o mínimo de barulho.'] },
-  3: { keys: 3, vision: true, hearing: true, smell: true, title: 'FASE 3 — A CRIATURA FAREJA', wake: ['FASE 3 — ELA FAREJA.', 'Ela vê, ouve e sente o seu cheiro. Fuja.'] },
+  1: { keys: 1, vision: true, hearing: false, smell: false, title: 'FASE 1 — ELA ENXERGA', wake: ['FASE 1 — ELA ENXERGA.', 'Ela vê quem se mexe. Quando ela olhar na sua direção, fique parado.'] },
+  2: { keys: 1, vision: true, hearing: true, smell: false, title: 'FASE 2 — ELA ESCUTA', wake: ['FASE 2 — ELA ESCUTA.', 'Agora ela também ouve. Passos, portas e objetos caindo atraem ela. Agache e faça silêncio.'] },
+  3: { keys: 1, vision: true, hearing: true, smell: true, title: 'FASE 3 — ELA FAREJA', wake: ['FASE 3 — ELA FAREJA.', 'Ela vê, ouve e segue o seu cheiro. Não fique muito tempo no mesmo lugar.'] },
 };
 export const MAX_PHASE = 3;
 // v1.1: apagão entre fases (todos os jogadores): a partida congela por 'seconds' (ninguém se move nem morre)
-export const BLACKOUT = { seconds: 5 };
+export const BLACKOUT = { seconds: 11, close: 1.6, card: 8, open: 1.4 }; // v1.2: olho fechando (1,6 s) → cartão (8 s) → olho abrindo (1,4 s)
 // v3: cena "acordando" no início de cada fase. O servidor espera todos carregarem (até waitMax s), manda 'go'
 // e congela a partida (criatura parada, ninguém se move nem morre) durante 'seconds'.
 export const WAKE = { seconds: 8, waitMax: 25 };

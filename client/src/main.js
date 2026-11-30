@@ -456,8 +456,8 @@ function showControlsCard(ms = 14000) { const el = document.getElementById('cont
 window.addEventListener('keydown', (e) => { if (e.code === 'KeyH' && app.game && app.playing) { const el = document.getElementById('controlsCard'); if (el) { clearTimeout(ccT); el.classList.toggle('hidden'); } } });
 // v1.1: apagão + cartão de fase (sincronizado pelo servidor: 'phase' começa, 'begin' com blackout libera)
 app.blackout = new Blackout(app);
-app.onPhase = (g, e) => { app.blackout.play(e.card, e.blackout || 5); app.music.setTension && app.music.setTension(1, true); };
-app.onBlackoutEnd = (g) => { if (app.game !== g) return; /* o apagão termina sozinho no fim da animação (não corta o cartão se as mensagens chegarem juntas) */ toast(PHASES[g.phase] ? PHASES[g.phase].wake[1] : '', 'warn'); updateMusic(); };
+app.onPhase = (g, e) => { app.blackout.play(e.card, e.blackout || 11); app.music.setTension && app.music.setTension(1, true); };
+app.onBlackoutEnd = (g) => { if (app.game !== g) return; /* o apagão termina sozinho no fim da animação (não corta o cartão se as mensagens chegarem juntas) */ toast('Uma nova chave apareceu em algum lugar da casa.', 'key'); updateMusic(); };
 app.onWakeEnd = (g) => {
   app.wake.finish(); app.wakeRunning = false;
   if (app.game !== g) return;
