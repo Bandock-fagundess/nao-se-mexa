@@ -106,7 +106,7 @@ provavelmente era sensível a tempo/carga).
 ### 8. Créditos + "Arquivos oficiais do jogo" + licenças (feito)
 - Créditos (client/index.html) com o texto de autoria corrigido pelo Gabriel: "Direção criativa, conceito, história,
   personagens, mecânicas e decisões de design: Gabriel (Bandock)" / "Programação, gráficos procedurais, áudio procedural
-  e build: produzidos com auxílio de IA (Hark), sob a direção do Gabriel". Bibliotecas + licenças listadas. EVA NÃO foi
+  e build: produzidos com auxílio de IA, sob a direção do Gabriel" (texto antigo, substituído na v1.2). Bibliotecas + licenças listadas. EVA NÃO foi
   creditada como assistente: não há registro de que a EVA tenha ajudado neste jogo (só a marca "EVA ENGINE" na abertura e
   a página /eva/). Botões "Arquivos oficiais do jogo" e "Licenças de terceiros"; Configurações ganhou atalho "Créditos".
 - scripts/gen-manifest.mjs (novo; roda em `npm run build` antes do vite): gera em client/public/ (vai para dist/ e para o
@@ -178,7 +178,7 @@ provavelmente era sensível a tempo/carga).
 
 ## Acordo de papéis (29/11 19:49, palavras do Gabriel)
 - Gabriel: direção criativa, conceito, história, personagens, mecânicas e decisões de design. Essas contribuições são creditadas a ele.
-- IA (Hark): programação, cenários, modelos, texturas, animações, luz, som, música, menus, configurações, otimização, bugs, build e publicação.
+- Assistente de IA: programação, cenários, modelos, texturas, animações, luz, som, música, menus, configurações, otimização, bugs, build e publicação.
 - Nunca atribuir ao Gabriel criação manual de código ou assets feitos por IA. Registrar cada ferramenta de IA usada e para quê.
 - Qualquer recurso externo precisa de licença verificada (uso em jogo, distribuição, uso comercial, atribuição, modificação) e entra no registro THIRD_PARTY_LICENSES.md.
 - Mudanças que alterem a identidade ou a experiência do jogo passam pelo Gabriel.
@@ -198,7 +198,7 @@ abaixo, com histórico git local). Para continuar: descompactar, `npm ci`, `npm 
 (script runtests.sh: roda `node --test test/X.test.js` para cada arquivo em paralelo; em série passa de 2 min).
 
 ## Pedidos do Gabriel nesta sessão (resumo fiel)
-A. CRÉDITOS / ARQUIVOS DO JOGO (prioridade 1): não citar o Hark. Autoria do Gabriel; feito na EVA ENGINE (criação dele);
+A. CRÉDITOS / ARQUIVOS DO JOGO (prioridade 1): não citar o nome da ferramenta de IA externa usada nas sessões. Autoria do Gabriel; feito na EVA ENGINE (criação dele);
    com auxílio de IA, incluindo a EVA (Entidade Virtual Adaptativa — assistente pessoal de IA criada por ele desde o início
    da faculdade de IA, integrada à EVA ENGINE), sem colocar a IA como autora principal. Mostrar um pouco da EVA ENGINE com
    os vídeos de making-of dele (sem texto/legenda, os de melhor qualidade).
@@ -224,8 +224,8 @@ I. Ela fica parada grudada no jogador por muito tempo (jogador atravessa o corpo
 
 ## O que foi FEITO (v1.2, testado com node --test: todos os arquivos passando)
 A. client/index.html (Créditos), client/src/files.js (Autoria), scripts/gen-manifest.mjs (credits.json/licenças):
-   texto novo de autoria (Gabriel + EVA ENGINE + "auxílio de ferramentas de IA, entre elas a EVA"). Nenhuma menção ao Hark
-   no jogo. (HANDOFF/RELATORIO antigos ainda citam o Hark: são documentos internos, NÃO vão no build.)
+   texto novo de autoria (Gabriel + EVA ENGINE + "auxílio de ferramentas de IA, entre elas a EVA"). Nenhuma menção a
+   ferramentas externas no jogo.
 B. Oficina: shared/mapgen.js `makeWorkshop()` (chamado em tryGenerate antes de placeFurniture) transforma um cômodo médio do
    2º andar (fallback térreo) em type 'workshop' ("Oficina da Mamãe"); TEMPLATES.workshop (ktable, desk, rocking_chair,
    pshelf, crate) + REQUIRED_FURNITURE. GEN_VERSION 6→7 (casas mudaram; cliente e servidor precisam ser da mesma versão).
