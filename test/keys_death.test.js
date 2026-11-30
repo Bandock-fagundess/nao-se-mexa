@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { makeMatch, clearCorridor, wallSpot, run, stepPlayer } from './helpers.js';
 import { visionCheck } from '../server/senses.js';
-import { CREATURE, PLAYER, SOUND_TYPES } from '../shared/config.js';
+import { CREATURE, PLAYER, SOUND_TYPES, BLACKOUT } from '../shared/config.js';
 import { Match } from '../server/match.js';
 
 // v2: chaves dentro de uma gaveta/porta específica ou sobre uma mesa
@@ -22,10 +22,12 @@ test('Chaves: sempre 3 por casa, em lugares válidos de cômodos diferentes; mud
   for (const phase of [1, 2, 3]) {
     for (const seed of ['k1', 'k2', 'k3', 'k4', 'k5', 'k6']) {
       const m = makeMatch(phase, seed);
-      assert.equal(m.keysNeeded, 3);
-      assert.equal(m.keys.length, 3, `fase ${phase} semente ${seed}`);
+      const n = 4 - phase; // v1.2: uma chave por fase restante (campanha completa = 3)
+      assert.equal(m.keysNeeded, n);
+      assert.equal(m.keys.length, n, `fase ${phase} semente ${seed}`);
+      assert.equal(m.keys.filter(k => k.state === 'placed').length, 1, 'só uma chave existe por vez');
       const rooms = new Set(m.keys.map(k => k.spot.room));
-      assert.equal(rooms.size, 3, 'cômodos diferentes');
+      assert.equal(rooms.size, n, 'cômodos diferentes');
       for (const k of m.keys) {
         const q = spotPos(m, k);
         assert.ok(m.world.circleFree(q.level, q.ax, q.az, PLAYER.radius), 'acesso livre');
@@ -80,24 +82,24 @@ test('Chaves: proximidade, inventário por jogador e HUD ("Você tem N chave")',
   assert.equal(m.snapshot().players.find(p => p.id === 'p1').k, 1, 'snapshot leva a contagem de chaves');
 });
 
-test('Saída: precisa de 3 chaves depositadas por qualquer jogador, em parcelas (2 + 1)', () => {
+test('Saída (v1.2): 3 chaves, uma de cada vez, colocadas por qualquer jogador; a 3ª abre a porta', () => {
   const m = makeMatch(1, 'k-exit', 2);
   const e = m.map.exit;
   m.debugPlacePlayer('p1', e.x, e.z + 1.2, 1);
   let r = m.interact('p1', { kind: 'exit', id: 0 });
   assert.equal(r.ok, false); assert.match(r.msg, /trancada/);
-  grab(m, 'p1', m.keys[0]); grab(m, 'p1', m.keys[1]); grab(m, 'p2', m.keys[2]);
-  m.debugPlacePlayer('p1', e.x, e.z + 1.2, 1);
-  r = m.interact('p1', { kind: 'exit', id: 0 });
-  assert.ok(r.ok); assert.equal(m.deposited, 2); assert.equal(m.exitOpen, false, 'só 2 de 3');
-  // v1.1: cada chave colocada avança a fase (2 de uma vez → fase 3) com um apagão que congela a partida
-  assert.equal(m.phase, 3); assert.ok(m.pre && m.pre.blackout);
-  run(m, 5.2);
-  assert.equal(m.carriedBy('p1'), 0);
-  m.debugPlacePlayer('p2', e.x + 0.3, e.z + 1.2, 1);
-  r = m.interact('p2', { kind: 'exit', id: 0 });
+  const dep = (id) => { m.debugPlacePlayer(id, e.x, e.z + 1.2, 1); return m.interact(id, { kind: 'exit', id: 0 }); };
+  assert.equal(m.keys[1].state, 'dormant');
+  grab(m, 'p1', m.keys[0]); r = dep('p1');
+  assert.ok(r.ok); assert.equal(m.deposited, 1); assert.equal(m.phase, 2); assert.ok(m.pre && m.pre.blackout);
+  run(m, BLACKOUT.seconds + 0.2);
+  assert.equal(m.keys[1].state, 'placed', 'segunda chave aparece depois do apagão');
+  grab(m, 'p2', m.keys[1]); r = dep('p2');
+  assert.ok(r.ok); assert.equal(m.phase, 3); assert.equal(m.exitOpen, false);
+  run(m, BLACKOUT.seconds + 0.2);
+  grab(m, 'p1', m.keys[2]); r = dep('p1');
   assert.ok(r.ok); assert.equal(m.deposited, 3); assert.equal(m.exitOpen, true);
-  assert.ok(m.events.some(ev => ev.type === 'deposit' && ev.n === 2) && m.events.some(ev => ev.type === 'deposit' && ev.n === 1 && ev.total === 3));
+  m.debugPlacePlayer('p2', e.x + 0.3, e.z + 1.2, 1);
   run(m, 2, (t, dt) => { stepPlayer(m, 'p1', 0, -2.4, dt); stepPlayer(m, 'p2', 0, -2.4, dt); });
   assert.equal(m.players.get('p1').escaped, true);
   assert.equal(m.ended, true); assert.equal(m.result, 'win');
@@ -118,7 +120,10 @@ test('Morte com chaves: o corpo guarda as chaves (fantasminha) e um colega pode 
   assert.ok(r.ok && r.n === 1, JSON.stringify(r));
   assert.equal(m.carriedBy('p2'), 1); assert.equal(m.carriedBy('p1'), 0);
   assert.ok(m.events.some(e => e.type === 'bodykeys' && e.id === 'p1' && e.by === 'p2'));
-  grab(m, 'p2', m.keys[1]); grab(m, 'p2', m.keys[2]);
+  m.debugPlacePlayer('p2', m.map.exit.x, m.map.exit.z + 1.2, 1);
+  assert.ok(m.interact('p2', { kind: 'exit', id: 0 }).ok);
+  run(m, BLACKOUT.seconds + 0.2);
+  grab(m, 'p2', m.keys[1]);
   m.debugPlacePlayer('p2', m.map.exit.x, m.map.exit.z + 1.2, 1);
   assert.ok(m.interact('p2', { kind: 'exit', id: 0 }).ok);
   assert.equal(m.exitOpen, true);

@@ -65,7 +65,7 @@
             </div>
           </div>
         </div>
-        <p class="hint phase-note">A partida sempre começa na <b>Fase 1 — ele vê</b>. Escapem para chegar à Fase 2 (ele ouve) e à Fase 3 (ele sente seu cheiro).</p>
+        <p class="hint phase-note">A partida começa na <b>Fase 1 — ela enxerga</b>. Cada chave colocada na porta apaga a casa e ela ganha um sentido: Fase 2 (ela escuta) e Fase 3 (ela fareja).</p>
         <!-- v9b-pc: escolha de servidor do multiplayer — só aparece no app de PC (window.desktop); o site não muda -->
         <div class="desk-net hidden" id="deskNet">
           <h3>SERVIDOR DO MULTIPLAYER</h3>
@@ -101,7 +101,7 @@
         <div class="row between"><h3>Jogadores <span id="lobbyCount"></span></h3><span id="lobbyConn" class="conn ok">● conectado</span></div>
         <ul id="lobbyPlayers" class="players"></ul>
         <div class="look-slot" id="lookSlotLobby"></div>
-        <p class="hint" id="lobbyPhaseInfo">Próxima partida: Fase 1 — ele vê</p>
+        <p class="hint" id="lobbyPhaseInfo">Próxima partida: Fase 1 — ela enxerga</p>
         <div class="row">
           <button id="btnReady">Estou pronto</button>
           <button id="btnStart" class="primary">Iniciar partida</button>
@@ -145,7 +145,7 @@
     <section id="tutorial" class="screen panel-screen">
       <div class="panel wide text">
         <h2>Como sobreviver</h2>
-        <p>Você e seus amigos estão presos numa mansão. Encontre as <b>3 chaves</b> — dentro de gavetas (cada uma abre separada: mire com o pontinho), armários, baús, caixas e prateleiras, ou <b>sobre mesas</b> — e coloque-as na <b>porta de saída</b> do hall (qualquer um coloca, aos poucos: 2 + 1 vale). Com uma chave no bolso, a porta aparece através das paredes. Se a criatura te <b>tocar</b> enquanto você se mexe — ou depois de te perceber — é morte instantânea. Parado e quieto, ela passa raspando… e segue.</p>
+        <p>Você e seus amigos estão presos numa mansão. Encontre as <b>3 chaves, uma de cada vez</b> — dentro de gavetas (cada uma abre separada: mire com o pontinho), armários, baús, caixas e prateleiras, ou <b>sobre mesas</b> — e coloque-as na <b>porta de saída</b> do hall (qualquer um coloca, aos poucos: 2 + 1 vale). Com uma chave no bolso, a porta aparece através das paredes. Se a criatura te <b>tocar</b> enquanto você se mexe — ou depois de te perceber — é morte instantânea. Parado e quieto, ela passa raspando… e segue.</p>
         <p><b>Barulho</b> (onda na tela): <span style="color:#ff4a4a">vermelho</span> = a casa inteira ouve · <span style="color:#ffc21a">amarelo</span> = o andar todo e o de baixo · <span style="color:#c8d2dc">branco</span> = o cômodo e os vizinhos. Agachado é silêncio total; andando em pé, às vezes a madeira range; correndo, seus passos são ouvidos. Esbarrar em objetos pode derrubá-los.</p>
         <h3>Controles</h3>
         <ul class="keys">
@@ -155,13 +155,13 @@
           <li><kbd>Espaço</kbd> pular · <kbd>E</kbd> interagir · <kbd>F</kbd> lanterna liga/desliga · <kbd>Esc</kbd> pausa (o mundo continua!)</li>
         </ul>
         <h3>As três fases (na mesma partida)</h3>
-        <p>Cada chave colocada na porta de saída <b>apaga as luzes da casa para todos</b> e a criatura ganha um sentido novo. A 3ª chave abre a porta: fuja!</p>
+        <p>Só existe <b>uma chave por vez</b> na casa. Colocou na porta: tudo apaga para todos, aparece a próxima fase e uma nova chave surge em outro lugar. A 3ª chave abre a porta: fuja!</p>
         <p><b>Barra de detecção:</b> o olho no alto da tela enche (branco → vermelho) enquanto ela te vê se mexer — mais rápido perto, correndo ou com a lanterna nela. Pare e ela esvazia devagar. Se encher, ela te persegue.</p>
-        <p><b>Fase 1 — A criatura vê.</b> Ela só percebe quem <b>se move</b> dentro do campo de visão (~80°, até ~11 m, sem atravessar paredes). Parado, você não é detectado — a não ser que ela já tenha te visto se movendo há pouco. Vista de muito longe, ela vem andando devagar na sua direção. Os sons ainda não importam.</p>
-        <p><b>Fase 2 — A criatura escuta.</b> Ela ouve conforme o nível do barulho (veja acima). Se o som for longe, ela <b>corre</b>; perto, desacelera, vai à origem <i>aproximada</i>, circula e confere os cômodos vizinhos.</p>
-        <p><b>Fase 3 — A criatura fareja.</b> A cada 20–30 s ela para e fareja. Você deixa rastros de cheiro que enfraquecem com o tempo. Ela segue a trilha até onde ela termina e procura com os olhos.</p>
+        <p><b>Fase 1 — Ela enxerga.</b> Ela só percebe quem <b>se move</b> dentro do campo de visão (~80°, até ~11 m, sem atravessar paredes). Parado, você não é detectado — a não ser que ela já tenha te visto se movendo há pouco. Vista de muito longe, ela vem andando devagar na sua direção. Os sons ainda não importam.</p>
+        <p><b>Fase 2 — Ela escuta.</b> Ela ouve conforme o nível do barulho (veja acima). Se o som for longe, ela <b>corre</b>; perto, desacelera, vai à origem <i>aproximada</i>, circula e confere os cômodos vizinhos.</p>
+        <p><b>Fase 3 — Ela fareja.</b> A cada 20–30 s ela para e fareja. Você deixa rastros de cheiro que enfraquecem com o tempo. Ela segue a trilha até onde ela termina e procura com os olhos.</p>
         <h3>A lanterna</h3>
-        <p>Com a lanterna <b>ligada</b> você enxerga melhor, mas também é mais visível: a criatura te percebe de mais longe (×1,3) e com um campo de visão maior. Se o feixe bater nela enquanto você se move, ela te detecta na hora; se você estiver parado, ela só nota a luz e vem investigar a região. <b>Desligada</b>, você é percebido de mais perto (×0,75), exceto sob luminárias acesas.</p>
+        <p>Ela <b>não enxerga luz</b>: a casa é escura porque, para ela, tanto faz. A lanterna só ajuda você a ver — ligada ou desligada, o que ela percebe é o seu <b>movimento</b>.</p>
         <button class="ghost" data-go="menu">Voltar</button>
       </div>
     </section>

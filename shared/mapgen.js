@@ -31,6 +31,7 @@ export const ROOM_INFO = {
   laundry: { name: 'Lavanderia', floor: 'stone', wall: 'stone' },
   bstorage: { name: 'Depósito do porão', floor: 'stone', wall: 'stone' },
   attic: { name: 'Sótão', floor: 'wood', wall: 'attic' },
+  workshop: { name: 'Oficina da Mamãe', floor: 'wood', wall: 'plain' }, // v1.2: sempre existe (2º andar)
 };
 
 // Móveis: w = largura ao longo da parede, d = profundidade (células de 0,5 m)
@@ -60,6 +61,8 @@ const TEMPLATES = {
   laundry: [F('washtub', 2, 1, 'LOW', [1, 2]), F('mshelf', 3, 1, 'TALL', [1, 2], { container: 'shelf' }), F('crate', 2, 2, 'LOW', [1, 2], { container: 'crate' }), F('sack', 1, 1, 'LOW', [1, 2])],
   bstorage: [F('crate', 2, 2, 'LOW', [2, 4], { container: 'crate' }), F('mshelf', 3, 1, 'TALL', [1, 3], { container: 'shelf' }), F('chest', 2, 1, 'LOW', [0, 1], { container: 'chest' }), F('barrel', 1, 1, 'LOW', [0, 2])],
   attic: [F('crate', 2, 2, 'LOW', [3, 5], { container: 'crate' }), F('sheet', 2, 2, 'LOW', [1, 3]), F('oldwardrobe', 3, 1, 'TALL', [1, 1], { container: 'wardrobe' }), F('chest', 2, 1, 'LOW', [1, 2], { container: 'chest' }), F('mannequin', 1, 1, 'TALL', [0, 1]), F('rocking_chair', 2, 2, 'LOW', [0, 1])],
+  // v1.2: Oficina da Mamãe — mesa de trabalho (bonecos), escrivaninha (o bilhete), prateleiras, caixotes e a cadeira de balanço
+  workshop: [F('ktable', 4, 3, 'LOW', [1, 1], { place: 'center' }), F('desk', 3, 2, 'LOW', [1, 1], { container: 'drawer' }), F('rocking_chair', 2, 2, 'LOW', [1, 1]), F('pshelf', 3, 1, 'TALL', [1, 2], { container: 'shelf' }), F('crate', 2, 2, 'LOW', [0, 1], { container: 'crate' })],
   corridor: [F('console', 3, 1, 'LOW', [1, 3], { container: 'drawer' }), F('plant', 1, 1, 'LOW', [1, 3]), F('clock', 1, 1, 'TALL', [0, 1])],
   stairs: [],
   bcorridor: [F('mshelf', 3, 1, 'TALL', [1, 2], { container: 'shelf' }), F('barrel', 1, 1, 'LOW', [1, 2])],
@@ -84,7 +87,7 @@ export const REQUIRED_FURNITURE = {
   bedroom: ['bed', 'wardrobe', 'nightstand'], master: ['bed_big', 'wardrobe', 'nightstand', 'dresser'], nursery: ['crib', 'wardrobe', 'chest'],
   kitchen: ['counter', 'stove', 'kshelf'], bathroom: ['bathtub', 'sink', 'toilet'], living: ['fireplace', 'sofa', 'bookshelf'],
   dining: ['dining_table', 'sideboard', 'china_cabinet'], study: ['desk', 'bookshelf'], library: ['bookshelf', 'reading_table'],
-  linen: ['wardrobe'], hall: ['cabinet', 'console'], ballroom: ['piano'], chapel: ['altar'], servant: ['bed', 'wardrobe'], conservatory: ['plant'], music: ['piano'], pantry: ['pshelf'], cellar: ['winerack'], boiler: ['boiler'], attic: ['oldwardrobe'],
+  linen: ['wardrobe'], hall: ['cabinet', 'console'], ballroom: ['piano'], chapel: ['altar'], servant: ['bed', 'wardrobe'], conservatory: ['plant'], music: ['piano'], pantry: ['pshelf'], cellar: ['winerack'], boiler: ['boiler'], attic: ['oldwardrobe'], workshop: ['ktable', 'desk', 'rocking_chair'],
 };
 
 const KNOCK_KINDS = ['vase', 'vase', 'bottles', 'candelabrum', 'bucket', 'box', 'box'];
@@ -542,6 +545,21 @@ class Gen {
   }
 
   // ---------- móveis ----------
+  // v1.2: a Oficina da Mamãe existe em TODA casa: um cômodo médio do 2º andar (de preferência rouparia/depósito/
+  // quarto de empregados/escritório) vira 'workshop'. Escolha determinística pela semente (servidor e cliente iguais).
+  makeWorkshop() {
+    const area = (r) => (r.x1 - r.x0 + 1) * (r.z1 - r.z0 + 1);
+    const pref = ['linen', 'storage', 'servant', 'study', 'bedroom', 'nursery', 'bathroom'];
+    for (const L of [2, 1]) {
+      const cands = this.map.rooms.filter(r => r.level === L && pref.includes(r.type) && area(r) >= 90 && area(r) <= 420);
+      if (!cands.length) continue;
+      cands.sort((a, b) => pref.indexOf(a.type) - pref.indexOf(b.type) || Math.abs(area(a) - 180) - Math.abs(area(b) - 180));
+      const r = cands[0], info = ROOM_INFO.workshop;
+      r.type = 'workshop'; r.name = info.name; r.floor = info.floor; r.wall = info.wall;
+      return r;
+    }
+    return null;
+  }
   placeFurniture() {
     const m = this.map, rng = this.rng;
     for (const room of m.rooms) {
@@ -1012,6 +1030,7 @@ class Gen {
 export function tryGenerate(seed, attempt, size = 3) {
   const g = new Gen(seed, attempt, size);
   if (!g.build()) return null;
+  g.makeWorkshop();
   g.placeFurniture();
   g.decorate();
   g.resolveWallDecor();

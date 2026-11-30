@@ -104,6 +104,7 @@ test('MP: portas, recipientes, chaves, morte e vitória sincronizados', async ()
   const de = await B.waitEvent(e => e.type === 'door' && e.id === door.id, 4000, 'porta em B');
   assert.equal(de.open, !door.initialOpen, JSON.stringify({ de, door: { id: door.id, initialOpen: door.initialOpen }, evs: B.events.filter(e => e.type === 'door') }));
   // chaves (v2): 3 chaves, dentro de uma gaveta/porta específica ou sobre uma mesa; A pega todas
+  A.send({ t: 'debug', cmd: 'allkeys' }); await A.wait(m => m.t === 'dres', 3000, 'allkeys'); // v1.2: normalmente só 1 chave existe por vez
   A.send({ t: 'debug', cmd: 'keys' });
   const kr = await A.wait(m => m.t === 'dres' && m.keys, 3000, 'keys');
   assert.equal(kr.keys.length, 3);

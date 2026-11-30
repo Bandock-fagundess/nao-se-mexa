@@ -556,6 +556,7 @@ export class Match {
       return { ok: true };
     }
     if (msg.cmd === 'release') { this.creature.pickPatrol(); return { ok: true }; }
+    if (msg.cmd === 'allkeys') { for (const k of this.keys) if (k.state === 'dormant') { k.state = 'placed'; this.emit({ type: 'keyspawn', key: k.id, spot: k.spot, state: 'placed' }); } return { ok: true }; } // v1.2 (testes): todas as chaves de uma vez
     if (msg.cmd === 'keys') return { ok: true, keys: this.keys.map(k => { const q = this.keySpotPos(k); return { key: k.id, id: k.spot.type === 'part' ? k.spot.c : null, part: k.spot.part ?? null, surface: k.spot.type === 'surface' ? k.spot.s : null, state: k.state, level: q.level, ax: q.ax, az: q.az, x: q.x, z: q.z }; }) };
     return { ok: false };
   }

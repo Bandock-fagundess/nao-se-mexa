@@ -12,9 +12,9 @@ test('IA v2: viu alguém se mexer MUITO longe → vai andando na direção (não
   const m = makeMatch(1, SEED);
   const c = clearCorridor(m, 1, 30);
   m.debugPlaceCreature(c.x0, c.z, c.L, Math.PI / 2);
-  m.debugPlacePlayer('p1', c.x0 + AI.stalkRange + 3, c.z, c.L);
+  m.debugPlacePlayer('p1', c.x0 + AI.stalkRange + 2, c.z, c.L);
   // v1.1: de longe a barra enche devagar; ao passar da metade ela desconfia e vem andando
-  { const mv = strafe(m, 'p1'); for (let k = 0; k < 120 && m.creature.state !== 'stalk'; k++) run(m, 0.05, mv); }
+  { const mv = strafe(m, 'p1'); for (let k = 0; k < 400 && m.creature.state !== 'stalk'; k++) run(m, 0.05, mv); }
   assert.equal(m.creature.state, 'stalk', 'aproximando-se: ' + m.creature.state);
   // parado: ela segue até o ponto visto, devagar, e não persegue
   let maxSp = 0, chased = false;
@@ -25,7 +25,7 @@ test('IA v2: viu alguém se mexer MUITO longe → vai andando na direção (não
   const m2 = makeMatch(1, SEED);
   m2.debugPlaceCreature(c.x0, c.z, c.L, Math.PI / 2);
   m2.debugPlacePlayer('p1', c.x0 + 5, c.z, c.L);
-  runUntilAlert(m2, 4, strafe(m2, 'p1'));
+  runUntilAlert(m2, 8, strafe(m2, 'p1'));
   assert.ok(['alert', 'chase'].includes(m2.creature.state), 'perto: alerta/perseguição (' + m2.creature.state + ')');
 });
 

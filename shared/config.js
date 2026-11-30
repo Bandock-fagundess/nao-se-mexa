@@ -1,5 +1,5 @@
 // Constantes compartilhadas entre servidor e cliente.
-export const GEN_VERSION = 6; // v3 (jam): planta nova — hall central com escadaria, alas de cômodos interligados, tamanho por nº de jogadores
+export const GEN_VERSION = 7; // v1.2: Oficina da Mamãe em toda casa (antes 6) // v3 (jam): planta nova — hall central com escadaria, alas de cômodos interligados, tamanho por nº de jogadores
 export const FALLBACK_SEED = 'casa-fallback-1';
 
 export const CELL = 0.5;      // metros por célula da grade
@@ -75,12 +75,13 @@ export const AI = {
   standUpWindow: 0.6,             // levantar-se de agachado conta como movimento por este tempo
   detectionMemory: 2.0,           // s que uma detecção visual permanece válida sem novo movimento
   alertTime: 0.55,                // s parada repentina + confirmação antes de perseguir
-  flashlight: { rangeMul: 1.2, darkRangeMul: 0.75, fovBonusDeg: 14, beamHalfDeg: 22, beamRange: 13 },
+  flashlight: { rangeMul: 1, darkRangeMul: 1, fovBonusDeg: 0, beamHalfDeg: 22, beamRange: 13 }, // v1.2: ela NÃO enxerga luz (lanterna não muda nada para ela)
   // v1.1: BARRA DE DETECÇÃO (estilo Far Cry). Cada jogador tem um medidor 0..1 no servidor que enche enquanto ela o vê
   // se mexer e esvazia devagar quando não vê. Só ao encher (1) ela detecta/persegue. taxa/s = (base + near·k²)·fator,
   // k = 1 − dist/alcance; fator ∝ velocidade do corpo (agachado menor); feixe da lanterna nela acelera; colado = quase instantâneo.
-  suspicion: { base: 0.22, near: 3.2, speedK: 0.3, speedMin: 0.45, crouchMul: 0.75, beamMul: 1.6, beamAdd: 0.6, closeDist: 2.4, closeRate: 6,
-    holdTime: 1.2, drain: 0.14, drainInView: 0.07, stalkAt: 0.55 },
+  // v1.2: menos sensível (base 0,22→0,13, near 3,2→2,0, colado 2,4 m→1,7 m) + rampa de 0,8 s ao entrar na visão; esvazia mais rápido
+  suspicion: { base: 0.13, near: 2.0, speedK: 0.3, speedMin: 0.45, crouchMul: 0.7, beamMul: 1, beamAdd: 0, closeDist: 1.7, closeRate: 4.5, ramp: 0.8,
+    holdTime: 1.0, drain: 0.2, drainInView: 0.1, stalkAt: 0.65 },
   hearingThreshold: 1.0,          // percebe se distância <= alcance efetivo
   wallAtten: 0.45, doorAtten: 0.6, tallAtten: 0.85, levelAtten: 0.4,
   searchTime: [4, 7],

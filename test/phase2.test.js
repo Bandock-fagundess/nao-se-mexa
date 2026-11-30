@@ -8,7 +8,7 @@ import { hearingCheck, makeSoundEvent } from '../server/senses.js';
 import { SOUND_TYPES } from '../shared/config.js';
 import { soundReaches, roomGraph } from '../shared/sound.js';
 
-const SEED = 'fase-dois-3';
+const SEED = 'fase-dois-2'; // v1.2: planta v7 (oficina) mudou as casas; a semente antiga tinha o jogador ao lado do som
 
 test('F2: comportamentos da fase 1 continuam (visão por movimento, sem ver através de paredes)', () => {
   const m = makeMatch(2, SEED);

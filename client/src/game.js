@@ -204,7 +204,7 @@ export class Game {
       }
       case 'escaped': {
         if (this.playersMeta.get(e.id)) this.playersMeta.get(e.id).escaped = true;
-        if (e.id === this.myId) { this.p.escaped = true; this.app.ui.showEscaped(); this.audio.play('win', null, { volume: 0.6 }); }
+        if (e.id === this.myId) { this.p.escaped = true; this.startEscapeCinematic(); }
         else this.toast(`${e.name} escapou!`, 'key');
         break;
       }
@@ -253,7 +253,7 @@ export class Game {
     if (me) { st.totalSurvival = (st.totalSurvival || 0) + me.survived; st.bestSurvival = Math.max(st.bestSurvival || 0, me.survived); }
     this.app.saveStats();
     // v6: deixa a cena da morte (agarrão + queda) terminar antes do placar
-    const left = this.deathT ? (this.deathGrab ? 3200 : 1500) - (performance.now() - this.deathT) : 0;
+    const left = this.escapeCine ? 7000 - (performance.now() - this.escapeCine.t0) /* v1.2: deixa a cena da fuga terminar */ : this.deathT ? (this.deathGrab ? 3200 : 1500) - (performance.now() - this.deathT) : 0;
     if (left > 0) setTimeout(() => this.app.ui.showEnd(m, this), left); else this.app.ui.showEnd(m, this);
     this.audio.play(m.result === 'win' ? 'win' : 'stinger', null, { volume: 0.7 });
   }
@@ -353,6 +353,8 @@ export class Game {
         cam.position.set(p.x, p.y + eye + bob + p.jumpY - wl * 1.05, p.z);
         cam.rotation.set(p.pitch + wl * 0.42, p.yaw + wl * 0.25, wl * 0.32, 'YXZ');
       }
+    } else if (this.escapeCine) {
+      camLevel = 1; this.escapeCinematic(cam, dt); // v1.2: cena da fuga (só para quem fugiu)
     } else {
       // espectador: segue um sobrevivente
       camLevel = this.spectatorCam(dt);
@@ -526,7 +528,7 @@ export class Game {
     }
     if (!best) return null;
     const V = this.view;
-    if (best.kind === 'read') { const nt = this.view.notes[best.id].note; return { kind: 'read', id: best.id, text: `[E] Ler — ${nt.title}` }; }
+    if (best.kind === 'read') { const nt = this.view.notes[best.id].note; return { kind: 'read', id: best.id, text: nt.type === 'checklist' ? '[E] Ler o bilhete' : `[E] Ler — ${nt.title}` }; }
     if (best.kind === 'painting') return { kind: 'painting', id: best.id, text: `[E] Olhar o quadro — "${this.view.paintings[best.id].title}"` };
     if (best.kind === 'key') return { kind: 'key', req: 'key', id: null, key: best.key, text: '[E] Pegar chave' };
     if (best.kind === 'body') return { kind: 'body', req: 'body', id: best.id, text: `[E] Pegar as chaves de ${this.name(best.id)}` };
@@ -560,7 +562,8 @@ export class Game {
       el.classList.add('t-' + nt.type);
       el.querySelector('.rd-title').textContent = nt.title;
       el.querySelector('.rd-text').textContent = nt.text;
-      el.querySelector('.rd-img').style.display = 'none';
+      const im = el.querySelector('.rd-img');
+      if (nt.img) { im.style.display = 'block'; im.src = nt.img.toDataURL(); } else im.style.display = 'none';
       this.audio.play('paper', null, { volume: 0.5 });
     } else {
       const pt = this.view.paintings[tg.id];
@@ -916,6 +919,43 @@ export class Game {
     const i = alive.findIndex(q => q.id === this.spectate);
     this.spectate = alive[(i + 1) % alive.length].id;
   }
+  // ---------------- v1.2: cena da fuga ----------------
+  // Só para quem fugiu: câmera do lado de fora da casa, o SEU boneco sai pela porta principal andando para a noite,
+  // a imagem vai escurecendo e só então aparece a tela de fim. Os outros jogadores continuam jogando normalmente.
+  startEscapeCinematic() {
+    const e = this.map.exit;
+    const doll = buildTeammate(this.app.M, 0, this.app.look || null);
+    if (doll.fl) doll.fl.visible = true;
+    doll.root.position.set(e.x, LEVELS[1].y, 0.9); doll.root.rotation.y = Math.PI; // olhando para fora (-Z)
+    this.R.scene.add(doll.root);
+    let fade = document.getElementById('escapeFade');
+    if (!fade) { fade = document.createElement('div'); fade.id = 'escapeFade'; fade.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:44;transition:none'; document.body.appendChild(fade); }
+    fade.style.opacity = '0'; fade.style.display = 'block';
+    this.escapeCine = { t0: performance.now(), doll, fade, done: false, x: e.x };
+    this.hand.root.visible = false;
+    try { this.app.input.unlock(); } catch { }
+    try { this.audio.play('door_heavy', null, { volume: 0.5 }); } catch { }
+  }
+  escapeCinematic(cam, dt) {
+    const c = this.escapeCine, k = (performance.now() - c.t0) / 1000;
+    const d = c.doll, x = c.x;
+    const walk = Math.min(1, k / 5.2);
+    const z = 0.9 - walk * 8.5; // anda da soleira para fora, pela escuridão
+    d.root.position.set(x + Math.sin(k * 0.6) * 0.15, LEVELS[1].y, z);
+    animateTeammate(d, dt, { fear: 0.2, speed: k < 5.2 ? 1.6 : 0, crouch: false, alive: true, fl: true, pitch: -0.1, headYaw: k > 1.5 && k < 2.6 ? 0.9 : 0, ground: () => LEVELS[1].y });
+    // câmera fixa do lado de fora, um pouco ao lado, olhando a porta; segue o boneco devagar
+    cam.position.set(x + 2.6, 1.55, -5.2);
+    const look = new THREE.Vector3(x + (d.root.position.x - x) * 0.6, 1.1, z * 0.7 + 0.4);
+    cam.up.set(0, 1, 0); cam.lookAt(look);
+    const o = Math.max(0, Math.min(1, (k - 3.6) / 2.4));
+    c.fade.style.opacity = o.toFixed(3);
+    if (!c.done && k > 6.4) {
+      c.done = true;
+      this.audio.play('win', null, { volume: 0.5 });
+      this.app.ui.showEscaped();
+      setTimeout(() => { this.R.scene.remove(d.root); c.fade.style.display = 'none'; this.escapeCine = null; }, 400);
+    }
+  }
   // ---------------- áudio ----------------
   playStep(land, running, crouch) {
     const p = this.p;
@@ -927,12 +967,17 @@ export class Game {
     const c = this.cr.root;
     if (!c.visible && this.crState && Math.abs(this.crState.level - this.p.level) > 1) return;
     const d = c.position.distanceTo(this.R.camera.position);
-    if (d > 55) return;
+    // v1.2: área de escuta dos passos dela — nem a casa inteira, nem só colado: até ~20 m no mesmo andar
+    // (atravessa uma ou duas paredes, abafado) e até ~12 m logo acima/abaixo (no andar de cima/de baixo de você)
+    const dl = this.crState ? Math.abs(this.crState.level - (this.camLevel ?? this.p.level)) : 0;
+    const maxD = dl === 0 ? 20 : dl === 1 ? 12 : 0;
+    if (d > maxD) return;
+    const fade = Math.min(1, Math.max(0, (maxD - d) / (maxD * 0.35)));
     const side = foot === 'L' ? 0.2 : -0.2;
     const pos = new THREE.Vector3(c.position.x + Math.cos(c.rotation.y) * side, c.position.y + 0.05, c.position.z - Math.sin(c.rotation.y) * side);
     // v2: passos pesados na madeira, audíveis de longe (direcionais, com oclusão por paredes)
     const wood = this.world.surfaceAt(this.crState ? this.crState.level : 1, c.position.x, c.position.z) === 'wood';
-    this.audio.play('cstep', pos, { volume: (1.1 + run * 0.5) * (wood ? 1.25 : 1), refDistance: 3.2, maxDistance: 60, rolloff: 0.95 });
+    this.audio.play('cstep', pos, { volume: (1.15 + run * 0.5) * (wood ? 1.2 : 1) * fade * (dl ? 0.8 : 1), refDistance: 3.0, maxDistance: 30, rolloff: 1.15, dur: 0.8 });
     this.shake = Math.max(this.shake || 0, Math.max(0, 1 - d / 10) * 0.6);
   }
   ambientAudio(dt) {

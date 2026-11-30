@@ -62,19 +62,22 @@ export class Creature {
       const focused = this.state === 'chase' && this.target === p.id;
       const v = visionCheck(m, this, p, { focused });
       let watching = v.visible && v.moving;
-      if (v.beamOnCreature && v.inFov && v.los && v.moving && v.dist <= AI.flashlight.beamRange) watching = true;
+      // v1.2: ela NÃO enxerga luz — a lanterna não atrai nem acelera a detecção (só movimento conta)
       // v1.1: medidor de suspeita (barra de detecção) — enche enquanto ela vê o jogador se mexer
       let su = this.sus.get(p.id);
       if (!su) { su = { v: 0, seenT: -1e9, gain: 0 }; this.sus.set(p.id, su); }
       su.gain = 0;
+      if (!watching) su.inT = null;
       if (!p.alive || p.escaped || !p.connected) su.v = 0;
       else if (watching) {
         const k = Math.max(0, Math.min(1, 1 - v.dist / (v.range || 10)));
         let rate = S.base + S.near * k * k;
         let f = Math.max(S.speedMin, Math.min(2.0, S.speedMin + (p.speed || 0) * S.speedK));
         if (p.crouch) f *= S.crouchMul;
-        if (v.beamOnCreature) rate = rate * S.beamMul + S.beamAdd;
         rate *= f;
+        // v1.2: menos sensível — ao ENTRAR na visão dela a barra começa devagar (rampa de ~0,8 s)
+        if (su.inT == null) su.inT = t;
+        rate *= Math.min(1, 0.25 + (t - su.inT) / (S.ramp || 0.8));
         if (v.dist < S.closeDist) rate = Math.max(rate, S.closeRate);
         if (focused || this.detectT.has(p.id) && t - this.detectT.get(p.id) < AI.detectionMemory) rate = Math.max(rate, 3); // já percebido: mantém cheio
         su.gain = rate; su.v = Math.min(1, su.v + rate * dtv); su.seenT = t;
@@ -90,7 +93,6 @@ export class Creature {
       } else this.losLost.delete(p.id);
       const prior = this.detectT.has(p.id) && (t - this.detectT.get(p.id)) < AI.detectionMemory;
       if ((v.visible || (focused && v.los && v.dist < 3.5)) && prior) tracked.push({ p, v });
-      else if (v.beamOnCreature && v.inFov && v.los && !v.moving) light = { p, v };
     }
     this.vis = { tracked: tracked.map(o => o.p.id), fresh: fresh.map(o => o.p.id) };
     if (this.state === 'chase' || this.state === 'attack' || this.state === 'alert') {
@@ -107,8 +109,8 @@ export class Creature {
       const o = fresh.sort((a, b) => a.v.dist - b.v.dist)[0];
       // v2: viu alguém se mexer MUITO longe (ex.: da entrada ao fim do corredor de cima) → não dispara:
       // vai andando aos poucos naquela direção; só persegue se voltar a ver movimento mais perto
-      if (o.v.dist > AI.stalkRange && !o.v.beamOnCreature) { this.enterStalk(o.p); return; }
-      this.enterAlert(o.p, o.v.beamOnCreature);
+      if (o.v.dist > AI.stalkRange) { this.enterStalk(o.p); return; }
+      this.enterAlert(o.p, false);
       return;
     }
     // v1.1: barra passou da metade: ela desconfia — vira e vem andando na direção (ainda não persegue)
@@ -197,19 +199,40 @@ export class Creature {
       if (!p.alive || p.escaped || !p.connected || p.level !== this.level) continue;
       if (this.detectT.has(p.id) && t - this.detectT.get(p.id) < AI.detectionMemory) continue; // já percebido: segue a regra normal
       const dx = p.x - this.x, dz = p.z - this.z, d = Math.hypot(dx, dz);
-      if (d > 2.0) continue;
-      if (Math.abs(angleDiff(Math.atan2(dx, dz), this.yaw)) > 1.2 && d > 1.3) continue;
+      if (d > 2.8) continue; // v1.2: para a uma certa distância (antes 2,0 m — encostava e o jogador atravessava o corpo dela)
+      if (Math.abs(angleDiff(Math.atan2(dx, dz), this.yaw)) > 1.2 && d > 1.5) continue;
       if (this.closeCallT && t - this.closeCallT < 3) continue;
       if (!m.world.noWallBetween(this.level, this.x, this.z, p.x, p.z)) continue;
       this.closeCallT = t;
       this.avoidPt = { x: p.x, z: p.z, level: p.level, until: t + 25 };
       const st = S === 'sweep' || S === 'check' ? 'patrol' : S;
       this.dropPlans(); this.path = null; this.speed = Math.min(this.speed, 0.3);
-      this.setState('look', this.rng.float(1.8, 2.8)); this.tension = true;
+      this.setState('look', this.rng.float(0.9, 1.5)); this.tension = true; // v1.2: fareja o ar rapidinho e vai embora
       this.lastInvestigated = { x: +this.x.toFixed(1), z: +this.z.toFixed(1), level: this.level, t, room: this.roomName(), reason: 'quase esbarrou em alguém parado' };
       this.lookNext = () => { this.setState(st === 'investigate' || st === 'stalk' || st === 'search' || st === 'track' ? 'return' : st); this.pickPatrol(this.state === 'return' ? 'return' : 'patrol'); };
       return;
     }
+  }
+  // v1.2: ela não fica "grudada" num jogador que não percebeu. Se estiver a menos de 2,6 m de alguém parado (não
+  // detectado) por mais de ~1,5 s — investigando, conferindo, farejando, olhando — ela desiste e vai para longe.
+  antiLinger(dt) {
+    const m = this.m, t = m.t;
+    if (['chase', 'attack', 'alert', 'kill', 'hold', 'freeze', 'idle', 'door'].includes(this.state)) { this.lingerT = 0; return; }
+    let near = null;
+    for (const p of m.players.values()) {
+      if (!p.alive || p.escaped || !p.connected || p.level !== this.level) continue;
+      if (this.detectT.has(p.id) && t - this.detectT.get(p.id) < AI.detectionMemory) continue;
+      if (Math.hypot(p.x - this.x, p.z - this.z) < 2.6) { near = p; break; }
+    }
+    if (!near) { this.lingerT = Math.max(0, (this.lingerT || 0) - dt); return; }
+    this.lingerT = (this.lingerT || 0) + dt;
+    if (this.lingerT < 1.5) return;
+    this.lingerT = 0;
+    this.avoidPt = { x: near.x, z: near.z, level: near.level, until: t + 30 };
+    this.dropPlans(); this.path = null; this.target = null; this.invest = null;
+    if (this.sus.get(near.id)) this.sus.get(near.id).v = Math.min(this.sus.get(near.id).v, 0.3);
+    this.lastInvestigated = { x: +this.x.toFixed(1), z: +this.z.toFixed(1), level: this.level, t, room: this.roomName(), reason: 'desistiu (jogador parado perto)' };
+    this.setState('patrol'); this.pickPatrol('patrol');
   }
   // caminho passa perto do ponto a evitar (jogador parado com quem quase esbarrou)?
   pathAvoids(path) {
@@ -290,6 +313,7 @@ export class Creature {
     }
     if (this.state !== 'idle') this.processSounds(); else this.pendingSounds = [];
     this.closeCall();
+    this.antiLinger(dt);
     if (m.phaseCfg.smell && t >= this.nextSniffT) {
       if (['chase', 'attack', 'alert', 'kill', 'door', 'sniff', 'hear', 'idle'].includes(this.state)) this.nextSniffT = t + 5;
       else { this.nextSniffT = t + this.rng.float(...AI.sniffInterval); this.sniffReturn = this.state; this.enterSniff(false); }

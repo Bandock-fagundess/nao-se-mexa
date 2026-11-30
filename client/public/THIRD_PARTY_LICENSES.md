@@ -1,11 +1,11 @@
 # NÃO SE MEXA! — Licenças de terceiros
 
-Gerado automaticamente por `scripts/gen-manifest.mjs` a partir de `package-lock.json` e `desktop/package-lock.json` em 2026-11-29T23:40:39.019Z.
+Gerado automaticamente por `scripts/gen-manifest.mjs` a partir de `package-lock.json` e `desktop/package-lock.json` em 2026-11-30T14:55:43.992Z.
 
 ## Autoria
 
-- Direção criativa, conceito, história, personagens, mecânicas e decisões de design: Gabriel (Bandock)
-- Programação, gráficos procedurais, áudio procedural e build: produzidos com auxílio de IA (Hark), sob a direção do Gabriel
+- Criação, direção, conceito, história, personagens, mecânicas e design: Gabriel (Bandock)
+- Desenvolvido na EVA ENGINE, criada por Gabriel (Bandock). Programação e criação de modelos feitas por Gabriel com auxílio de ferramentas de inteligência artificial, entre elas a EVA (Entidade Virtual Adaptativa), assistente pessoal de IA que ele cria desde o início da faculdade de Inteligência Artificial e que está integrada à EVA ENGINE
 
 O jogo (navegador e app) não usa fontes, imagens, modelos ou sons de terceiros: modelos, texturas, música e efeitos são gerados por código. Fontes do sistema (Georgia, Arial/Helvetica, monospace). As fontes abaixo aparecem só nas artes do instalador.
 
@@ -16,9 +16,9 @@ O jogo (navegador e app) não usa fontes, imagens, modelos ou sons de terceiros:
 | three | 0.187.0 | MIT | mrdoob | renderização 3D (incluído no código do cliente) | https://github.com/mrdoob/three.js |
 | ws | 8.22.1 | MIT | Einar Otto Stangvik | servidor WebSocket (multiplayer) | https://github.com/websockets/ws |
 | vite | 5.4.21 | MIT | Evan You | empacotador; pequenos trechos de runtime vão no cliente | https://github.com/vitejs/vite |
-| electron | 45.4.1 | MIT | Electron Community | app de PC (Chromium + Node.js; as licenças do Chromium vão junto em LICENSES.chromium.html) | https://github.com/electron/electron |
-| ws | 8.23.0 | MIT | Einar Otto Stangvik | servidor embutido no app de PC | https://github.com/websockets/ws |
-| electron-builder | 26.18.0 | MIT | Vladimir Krivosheev | empacota o app de PC | https://github.com/electron-userland/electron-builder |
+| electron | 45.4.1 | MIT |  | app de PC (Chromium + Node.js; as licenças do Chromium vão junto em LICENSES.chromium.html) |  |
+| ws | 8.23.0 | MIT |  | servidor embutido no app de PC |  |
+| electron-builder | 26.18.0 | MIT |  | empacota o app de PC |  |
 | NSIS (Nullsoft Scriptable Install System) | 3.x | zlib/libpng (partes bzip2/CPL) | Nullsoft e colaboradores | instalador do Windows (o stub do NSIS vai dentro do NaoSeMexa-Setup.exe) | https://nsis.sourceforge.io/License |
 | Fonte Creepster |  | SIL Open Font License 1.1 | Sideshow | texto das artes do instalador (desktop/build/installer/src/fonts) | https://fonts.google.com/specimen/Creepster |
 | Fonte IM Fell English SC |  | SIL Open Font License 1.1 | Igino Marini | texto das artes do instalador | https://fonts.google.com/specimen/IM+Fell+English+SC |
@@ -3509,52 +3509,13 @@ Repository: github:eemeli/yaml
 ### electron 45.4.1 (app de PC)
 
 ```
-Copyright (c) Electron contributors
-Copyright (c) 2013-2020 GitHub Inc.
-
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of this software and associated documentation files (the
-"Software"), to deal in the Software without restriction, including
-without limitation the rights to use, copy, modify, merge, publish,
-distribute, sublicense, and/or sell copies of the Software, and to
-permit persons to whom the Software is furnished to do so, subject to
-the following conditions:
-
-The above copyright notice and this permission notice shall be
-included in all copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
-NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
-LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
-OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
-WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+Licença MIT — texto não encontrado no pacote; ver
 ```
 
 ### ws 8.23.0 (app de PC)
 
 ```
-Copyright (c) 2011 Einar Otto Stangvik <einaros@gmail.com>
-Copyright (c) 2013 Arnout Kazemier and contributors
-Copyright (c) 2016 Luigi Pinca and contributors
-
-Permission is hereby granted, free of charge, to any person obtaining a copy of
-this software and associated documentation files (the "Software"), to deal in
-the Software without restriction, including without limitation the rights to
-use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of
-the Software, and to permit persons to whom the Software is furnished to do so,
-subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS
-FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR
-COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER
-IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
-CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+Licença MIT — texto não encontrado no pacote; ver
 ```
 
 ### NSIS
@@ -3630,289 +3591,289 @@ Creepster, IM Fell English SC e Cinzel: SIL Open Font License 1.1 (https://openf
 | three | 0.187.0 | MIT | jogo (web/servidor) | https://github.com/mrdoob/three.js |
 | vite | 5.4.21 | MIT | jogo (web/servidor) | https://github.com/vitejs/vite |
 | ws | 8.22.1 | MIT | jogo (web/servidor) | https://github.com/websockets/ws |
-| @electron-internal/extract-zip | 1.0.8 | MIT | app de PC (build) | https://github.com/electron/extract-zip |
-| @electron/asar | 3.4.1 | MIT | app de PC (build) | https://github.com/electron/asar |
-| balanced-match | 1.0.2 | MIT | app de PC (build) | https://github.com/juliangruber/balanced-match |
-| brace-expansion | 1.1.22 | MIT | app de PC (build) | https://github.com/juliangruber/brace-expansion |
-| minimatch | 3.1.5 | ISC | app de PC (build) | https://github.com/isaacs/minimatch |
-| @electron/fuses | 1.8.0 | MIT | app de PC (build) | https://github.com/electron/fuses |
-| fs-extra | 9.1.0 | MIT | app de PC (build) | https://github.com/jprichardson/node-fs-extra |
-| @electron/get | 5.1.0 | MIT | app de PC (build) | https://github.com/electron/get |
-| @electron/notarize | 2.5.0 | MIT | app de PC (build) | https://github.com/electron/notarize |
-| fs-extra | 9.1.0 | MIT | app de PC (build) | https://github.com/jprichardson/node-fs-extra |
-| @electron/osx-sign | 1.3.3 | BSD-2-Clause | app de PC (build) | https://github.com/electron/osx-sign |
-| isbinaryfile | 4.0.10 | MIT | app de PC (build) | https://github.com/gjtorikian/isBinaryFile |
-| @electron/rebuild | 4.2.1 | MIT | app de PC (build) | https://github.com/electron/rebuild |
-| @electron/universal | 2.0.3 | MIT | app de PC (build) | https://github.com/electron/universal |
-| balanced-match | 1.0.2 | MIT | app de PC (build) | https://github.com/juliangruber/balanced-match |
-| brace-expansion | 2.1.8 | MIT | app de PC (build) | https://github.com/juliangruber/brace-expansion |
-| fs-extra | 11.4.1 | MIT | app de PC (build) | https://github.com/jprichardson/node-fs-extra |
-| minimatch | 9.0.9 | ISC | app de PC (build) | https://github.com/isaacs/minimatch |
-| @electron/windows-sign | 1.2.2 | BSD-2-Clause | app de PC (build) | https://github.com/electron/windows-sign |
-| fs-extra | 11.4.1 | MIT | app de PC (build) | https://github.com/jprichardson/node-fs-extra |
-| @isaacs/fs-minipass | 4.0.1 | ISC | app de PC (build) | https://github.com/npm/fs-minipass |
-| @malept/cross-spawn-promise | 2.0.0 | Apache-2.0 | app de PC (build) | https://github.com/malept/cross-spawn-promise |
-| @malept/flatpak-bundler | 0.4.0 | MIT | app de PC (build) | https://github.com/malept/flatpak-bundler |
-| fs-extra | 9.1.0 | MIT | app de PC (build) | https://github.com/jprichardson/node-fs-extra |
-| @noble/hashes | 1.8.0 | MIT | app de PC (build) | https://github.com/paulmillr/noble-hashes |
-| @peculiar/asn1-schema | 2.11.1 | MIT | app de PC (build) | https://github.com/PeculiarVentures/asn1-schema |
-| @peculiar/json-schema | 1.1.12 | MIT | app de PC (build) | https://github.com/PeculiarVentures/json-schema |
-| @peculiar/utils | 2.0.3 | MIT | app de PC (build) | https://github.com/PeculiarVentures/pvtsutils |
-| @peculiar/webcrypto | 1.7.2 | MIT | app de PC (build) | https://github.com/PeculiarVentures/webcrypto |
-| @sindresorhus/is | 4.6.0 | MIT | app de PC (build) | https://github.com/sindresorhus/is |
-| @szmarczak/http-timer | 4.0.6 | MIT | app de PC (build) | https://github.com/szmarczak/http-timer |
-| @types/cacheable-request | 6.0.3 | MIT | app de PC (build) | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/debug | 4.1.13 | MIT | app de PC (build) | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/fs-extra | 9.0.13 | MIT | app de PC (build) | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/http-cache-semantics | 4.2.0 | MIT | app de PC (build) | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/keyv | 3.1.4 | MIT | app de PC (build) | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/ms | 2.1.0 | MIT | app de PC (build) | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/node | 24.19.2 | MIT | app de PC (build) | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @types/responselike | 1.0.3 | MIT | app de PC (build) | https://github.com/DefinitelyTyped/DefinitelyTyped |
-| @xmldom/xmldom | 0.8.15 | MIT | app de PC (build) | https://github.com/xmldom/xmldom |
-| abbrev | 4.0.0 | ISC | app de PC (build) | https://github.com/npm/abbrev-js |
-| agent-base | 7.1.4 | MIT | app de PC (build) | https://github.com/TooTallNate/proxy-agents |
-| ajv | 8.20.0 | MIT | app de PC (build) | https://github.com/ajv-validator/ajv |
-| ansi-regex | 5.0.1 | MIT | app de PC (build) | https://github.com/chalk/ansi-regex |
-| ansi-styles | 4.3.0 | MIT | app de PC (build) | https://github.com/chalk/ansi-styles |
-| app-builder-lib | 26.18.0 | MIT | app de PC (build) | https://github.com/electron-userland/electron-builder |
-| @electron/get | 3.1.0 | MIT | app de PC (build) | https://github.com/electron/get |
-| fs-extra | 8.1.0 | MIT | app de PC (build) | https://github.com/jprichardson/node-fs-extra |
-| semver | 6.3.2 | ISC | app de PC (build) | https://github.com/npm/node-semver |
-| ci-info | 4.3.1 | MIT | app de PC (build) | https://github.com/watson/ci-info |
-| env-paths | 2.2.1 | MIT | app de PC (build) | https://github.com/sindresorhus/env-paths |
-| jsonfile | 4.0.0 | MIT | app de PC (build) | git@github.com:jprichardson/node-jsonfile |
-| pe-library | 0.4.1 | MIT | app de PC (build) | https://github.com/jet2jet/pe-library-js |
-| resedit | 1.7.2 | MIT | app de PC (build) | https://github.com/jet2jet/resedit-js |
-| semver | 7.7.4 | ISC | app de PC (build) | https://github.com/npm/node-semver |
-| universalify | 0.1.2 | MIT | app de PC (build) | https://github.com/RyanZim/universalify |
-| argparse | 2.0.1 | Python-2.0 | app de PC (build) | https://github.com/nodeca/argparse |
-| asn1js | 3.1.0 | BSD-3-Clause | app de PC (build) | https://github.com/PeculiarVentures/ASN1.js |
-| async | 3.2.6 | MIT | app de PC (build) | https://github.com/caolan/async |
-| async-exit-hook | 2.0.1 | MIT | app de PC (build) | https://github.com/tapppi/async-exit-hook |
-| asynckit | 0.4.0 | MIT | app de PC (build) | https://github.com/alexindigo/asynckit |
-| at-least-node | 1.0.0 | ISC | app de PC (build) | https://github.com/RyanZim/at-least-node |
-| aws4 | 1.13.2 | MIT | app de PC (build) | https://github.com/mhart/aws4 |
-| balanced-match | 4.0.4 | MIT | app de PC (build) | https://github.com/juliangruber/balanced-match |
-| base64-js | 1.5.1 | MIT | app de PC (build) | https://github.com/beatgammit/base64-js |
-| bluebird | 3.7.2 | MIT | app de PC (build) | https://github.com/petkaantonov/bluebird |
-| boolean | 3.2.0 | MIT | app de PC (build) | https://github.com/thenativeweb/boolean |
-| brace-expansion | 5.0.13 | MIT | app de PC (build) | https://github.com/juliangruber/brace-expansion |
-| buffer-from | 1.1.2 | MIT | app de PC (build) | https://github.com/LinusU/buffer-from |
-| builder-util | 26.16.0 | MIT | app de PC (build) | https://github.com/electron-userland/electron-builder |
-| builder-util-runtime | 9.7.0 | MIT | app de PC (build) | https://github.com/electron-userland/electron-builder |
-| bytestreamjs | 2.0.1 | BSD-3-Clause | app de PC (build) | https://github.com/PeculiarVentures/ByteStream.js |
-| cacheable-lookup | 5.0.4 | MIT | app de PC (build) | https://github.com/szmarczak/cacheable-lookup |
-| cacheable-request | 7.0.4 | MIT | app de PC (build) | https://github.com/lukechilds/cacheable-request |
-| call-bind-apply-helpers | 1.0.2 | MIT | app de PC (build) | https://github.com/ljharb/call-bind-apply-helpers |
-| chalk | 4.1.2 | MIT | app de PC (build) | https://github.com/chalk/chalk |
-| chownr | 3.0.0 | BlueOak-1.0.0 | app de PC (build) | https://github.com/isaacs/chownr |
-| chromium-pickle-js | 0.2.0 | MIT | app de PC (build) | https://github.com/electron/node-chromium-pickle-js |
-| ci-info | 4.5.0 | MIT | app de PC (build) | https://github.com/watson/ci-info |
-| cliui | 8.0.1 | ISC | app de PC (build) | https://github.com/yargs/cliui |
-| clone-response | 1.0.3 | MIT | app de PC (build) | https://github.com/sindresorhus/clone-response |
-| color-convert | 2.0.1 | MIT | app de PC (build) | https://github.com/Qix-/color-convert |
-| color-name | 1.1.4 | MIT | app de PC (build) | git@github.com:colorjs/color-name |
-| combined-stream | 1.0.8 | MIT | app de PC (build) | https://github.com/felixge/node-combined-stream |
-| commander | 5.1.0 | MIT | app de PC (build) | https://github.com/tj/commander.js |
-| compare-version | 0.1.2 | MIT | app de PC (build) | https://github.com/kevva/compare-version |
-| concat-map | 0.0.1 | MIT | app de PC (build) | https://github.com/substack/node-concat-map |
-| core-util-is | 1.0.3 | MIT | app de PC (build) | https://github.com/isaacs/core-util-is |
-| cross-dirname | 0.1.0 | MIT | app de PC (build) | https://github.com/JumpLink/cross-dirname |
-| cross-spawn | 7.0.6 | MIT | app de PC (build) | git@github.com:moxystudio/node-cross-spawn |
-| isexe | 2.0.0 | ISC | app de PC (build) | https://github.com/isaacs/isexe |
-| which | 2.0.2 | ISC | app de PC (build) | https://github.com/isaacs/node-which |
-| debug | 4.4.3 | MIT | app de PC (build) | https://github.com/debug-js/debug |
-| decompress-response | 6.0.0 | MIT | app de PC (build) | https://github.com/sindresorhus/decompress-response |
-| mimic-response | 3.1.0 | MIT | app de PC (build) | https://github.com/sindresorhus/mimic-response |
-| defer-to-connect | 2.0.1 | MIT | app de PC (build) | https://github.com/szmarczak/defer-to-connect |
-| define-data-property | 1.1.4 | MIT | app de PC (build) | https://github.com/ljharb/define-data-property |
-| define-properties | 1.2.1 | MIT | app de PC (build) | https://github.com/ljharb/define-properties |
-| delayed-stream | 1.0.0 | MIT | app de PC (build) | https://github.com/felixge/node-delayed-stream |
-| detect-node | 2.1.0 | MIT | app de PC (build) | https://github.com/iliakan/detect-node |
-| dir-compare | 4.2.0 | MIT | app de PC (build) | https://github.com/gliviu/dir-compare |
-| balanced-match | 1.0.2 | MIT | app de PC (build) | https://github.com/juliangruber/balanced-match |
-| brace-expansion | 1.1.22 | MIT | app de PC (build) | https://github.com/juliangruber/brace-expansion |
-| minimatch | 3.1.5 | ISC | app de PC (build) | https://github.com/isaacs/minimatch |
-| dmg-builder | 26.18.0 | MIT | app de PC (build) | https://github.com/electron-userland/electron-builder |
-| dotenv | 16.6.1 | BSD-2-Clause | app de PC (build) | https://github.com/motdotla/dotenv |
-| dotenv-expand | 11.0.7 | BSD-2-Clause | app de PC (build) | https://github.com/motdotla/dotenv-expand |
-| dunder-proto | 1.0.1 | MIT | app de PC (build) | https://github.com/es-shims/dunder-proto |
-| duplexer2 | 0.1.4 | BSD-3-Clause | app de PC (build) | https://github.com/deoxxa/duplexer2 |
-| ejs | 3.1.10 | Apache-2.0 | app de PC (build) | https://github.com/mde/ejs |
-| electron | 45.4.1 | MIT | app de PC (build) | https://github.com/electron/electron |
-| electron-builder | 26.18.0 | MIT | app de PC (build) | https://github.com/electron-userland/electron-builder |
-| electron-builder-squirrel-windows | 26.18.0 | MIT | app de PC (build) | https://github.com/electron-userland/electron-builder |
-| electron-publish | 26.18.0 | MIT | app de PC (build) | https://github.com/electron-userland/electron-builder |
-| electron-winstaller | 5.4.0 | MIT | app de PC (build) | https://github.com/electron/windows-installer |
-| fs-extra | 7.0.1 | MIT | app de PC (build) | https://github.com/jprichardson/node-fs-extra |
-| jsonfile | 4.0.0 | MIT | app de PC (build) | git@github.com:jprichardson/node-jsonfile |
-| universalify | 0.1.2 | MIT | app de PC (build) | https://github.com/RyanZim/universalify |
-| emoji-regex | 8.0.0 | MIT | app de PC (build) | https://github.com/mathiasbynens/emoji-regex |
-| end-of-stream | 1.4.5 | MIT | app de PC (build) | https://github.com/mafintosh/end-of-stream |
-| env-paths | 3.0.0 | MIT | app de PC (build) | https://github.com/sindresorhus/env-paths |
-| err-code | 2.0.3 | MIT | app de PC (build) | https://github.com/IndigoUnited/js-err-code |
-| es-define-property | 1.0.1 | MIT | app de PC (build) | https://github.com/ljharb/es-define-property |
-| es-errors | 1.3.0 | MIT | app de PC (build) | https://github.com/ljharb/es-errors |
-| es-object-atoms | 1.1.2 | MIT | app de PC (build) | https://github.com/ljharb/es-object-atoms |
-| es-set-tostringtag | 2.1.0 | MIT | app de PC (build) | https://github.com/es-shims/es-set-tostringtag |
-| es6-error | 4.1.1 | MIT | app de PC (build) | https://github.com/bjyoungblood/es6-error |
-| escalade | 3.2.0 | MIT | app de PC (build) | https://github.com/lukeed/escalade |
-| escape-string-regexp | 4.0.0 | MIT | app de PC (build) | https://github.com/sindresorhus/escape-string-regexp |
-| exponential-backoff | 3.1.3 | Apache-2.0 | app de PC (build) | https://github.com/coveooss/exponential-backoff |
-| fast-deep-equal | 3.1.3 | MIT | app de PC (build) | https://github.com/epoberezkin/fast-deep-equal |
-| fast-uri | 3.1.9 | BSD-3-Clause | app de PC (build) | https://github.com/fastify/fast-uri |
-| fdir | 6.5.0 | MIT | app de PC (build) | https://github.com/thecodrr/fdir |
-| filelist | 1.0.6 | Apache-2.0 | app de PC (build) | https://github.com/mde/filelist |
-| balanced-match | 1.0.2 | MIT | app de PC (build) | https://github.com/juliangruber/balanced-match |
-| brace-expansion | 2.1.8 | MIT | app de PC (build) | https://github.com/juliangruber/brace-expansion |
-| minimatch | 5.1.9 | ISC | app de PC (build) | https://github.com/isaacs/minimatch |
-| form-data | 4.0.6 | MIT | app de PC (build) | https://github.com/form-data/form-data |
-| fs-extra | 10.1.0 | MIT | app de PC (build) | https://github.com/jprichardson/node-fs-extra |
-| fs.realpath | 1.0.0 | ISC | app de PC (build) | https://github.com/isaacs/fs.realpath |
-| function-bind | 1.1.2 | MIT | app de PC (build) | https://github.com/Raynos/function-bind |
-| get-caller-file | 2.0.5 | ISC | app de PC (build) | https://github.com/stefanpenner/get-caller-file |
-| get-intrinsic | 1.3.0 | MIT | app de PC (build) | https://github.com/ljharb/get-intrinsic |
-| get-proto | 1.0.1 | MIT | app de PC (build) | https://github.com/ljharb/get-proto |
-| get-stream | 5.2.0 | MIT | app de PC (build) | https://github.com/sindresorhus/get-stream |
-| glob | 7.2.3 | ISC | app de PC (build) | https://github.com/isaacs/node-glob |
-| balanced-match | 1.0.2 | MIT | app de PC (build) | https://github.com/juliangruber/balanced-match |
-| brace-expansion | 1.1.22 | MIT | app de PC (build) | https://github.com/juliangruber/brace-expansion |
-| minimatch | 3.1.5 | ISC | app de PC (build) | https://github.com/isaacs/minimatch |
-| global-agent | 3.0.0 | BSD-3-Clause | app de PC (build) | https://github.com/gajus/global-agent |
-| globalthis | 1.0.4 | MIT | app de PC (build) | https://github.com/ljharb/System.global |
-| gopd | 1.2.0 | MIT | app de PC (build) | https://github.com/ljharb/gopd |
-| got | 11.8.6 | MIT | app de PC (build) | https://github.com/sindresorhus/got |
-| graceful-fs | 4.2.12 | BlueOak-1.0.0 | app de PC (build) | https://github.com/isaacs/node-graceful-fs |
-| has-flag | 4.0.0 | MIT | app de PC (build) | https://github.com/sindresorhus/has-flag |
-| has-property-descriptors | 1.0.2 | MIT | app de PC (build) | https://github.com/inspect-js/has-property-descriptors |
-| has-symbols | 1.1.0 | MIT | app de PC (build) | https://github.com/inspect-js/has-symbols |
-| has-tostringtag | 1.0.2 | MIT | app de PC (build) | https://github.com/inspect-js/has-tostringtag |
-| hasown | 2.0.4 | MIT | app de PC (build) | https://github.com/inspect-js/hasOwn |
-| hosted-git-info | 4.1.0 | ISC | app de PC (build) | https://github.com/npm/hosted-git-info |
-| http-cache-semantics | 4.3.0 | BSD-2-Clause | app de PC (build) | https://github.com/kornelski/http-cache-semantics |
-| http-proxy-agent | 7.0.2 | MIT | app de PC (build) | https://github.com/TooTallNate/proxy-agents |
-| http2-wrapper | 1.0.3 | MIT | app de PC (build) | https://github.com/szmarczak/http2-wrapper |
-| https-proxy-agent | 7.0.6 | MIT | app de PC (build) | https://github.com/TooTallNate/proxy-agents |
-| inflight | 1.0.6 | ISC | app de PC (build) | https://github.com/npm/inflight |
-| inherits | 2.0.4 | ISC | app de PC (build) | https://github.com/isaacs/inherits |
-| is-fullwidth-code-point | 3.0.0 | MIT | app de PC (build) | https://github.com/sindresorhus/is-fullwidth-code-point |
-| isarray | 1.0.0 | MIT | app de PC (build) | https://github.com/juliangruber/isarray |
-| isbinaryfile | 5.0.7 | MIT | app de PC (build) | https://github.com/gjtorikian/isBinaryFile |
-| isexe | 3.1.5 | BlueOak-1.0.0 | app de PC (build) | https://github.com/isaacs/isexe |
-| jake | 10.9.4 | Apache-2.0 | app de PC (build) | https://github.com/jakejs/jake |
-| jiti | 2.7.0 | MIT | app de PC (build) | https://github.com/unjs/jiti |
-| js-yaml | 4.3.2 | MIT | app de PC (build) | https://github.com/nodeca/js-yaml |
-| json-buffer | 3.0.1 | MIT | app de PC (build) | https://github.com/dominictarr/json-buffer |
-| json-schema-traverse | 1.0.0 | MIT | app de PC (build) | https://github.com/epoberezkin/json-schema-traverse |
-| json-stringify-safe | 5.0.1 | ISC | app de PC (build) | https://github.com/isaacs/json-stringify-safe |
-| json5 | 2.2.3 | MIT | app de PC (build) | https://github.com/json5/json5 |
-| jsonfile | 6.2.1 | MIT | app de PC (build) | git@github.com:jprichardson/node-jsonfile |
-| keyv | 4.5.4 | MIT | app de PC (build) | https://github.com/jaredwray/keyv |
-| lazy-val | 1.0.5 | MIT | app de PC (build) | https://github.com/develar/lazy-val |
-| lodash | 4.18.1 | MIT | app de PC (build) | https://github.com/lodash/lodash |
-| lowercase-keys | 2.0.0 | MIT | app de PC (build) | https://github.com/sindresorhus/lowercase-keys |
-| lru-cache | 6.0.0 | ISC | app de PC (build) | https://github.com/isaacs/node-lru-cache |
-| matcher | 3.0.0 | MIT | app de PC (build) | https://github.com/sindresorhus/matcher |
-| math-intrinsics | 1.1.0 | MIT | app de PC (build) | https://github.com/es-shims/math-intrinsics |
-| mime | 2.6.0 | MIT | app de PC (build) | https://github.com/broofa/mime |
-| mime-db | 1.52.0 | MIT | app de PC (build) | https://github.com/jshttp/mime-db |
-| mime-types | 2.1.35 | MIT | app de PC (build) | https://github.com/jshttp/mime-types |
-| mimic-response | 1.0.1 | MIT | app de PC (build) | https://github.com/sindresorhus/mimic-response |
-| minimatch | 10.2.6 | BlueOak-1.0.0 | app de PC (build) | git@github.com:isaacs/minimatch |
-| minimist | 1.2.8 | MIT | app de PC (build) | https://github.com/minimistjs/minimist |
-| minipass | 7.1.3 | BlueOak-1.0.0 | app de PC (build) | https://github.com/isaacs/minipass |
-| minizlib | 3.1.0 | MIT | app de PC (build) | https://github.com/isaacs/minizlib |
-| mkdirp | 0.5.6 | MIT | app de PC (build) | https://github.com/substack/node-mkdirp |
-| ms | 2.1.3 | MIT | app de PC (build) | https://github.com/vercel/ms |
-| node-abi | 4.40.0 | MIT | app de PC (build) | https://github.com/electron/node-abi |
-| node-api-version | 0.2.1 | MIT | app de PC (build) | https://github.com/timfish/node-api-version |
-| node-gyp | 12.4.0 | MIT | app de PC (build) | https://github.com/nodejs/node-gyp |
-| env-paths | 2.2.1 | MIT | app de PC (build) | https://github.com/sindresorhus/env-paths |
-| isexe | 4.0.0 | BlueOak-1.0.0 | app de PC (build) | https://github.com/isaacs/isexe |
-| undici | 6.29.1 | MIT | app de PC (build) | https://github.com/nodejs/undici |
-| which | 6.0.1 | ISC | app de PC (build) | https://github.com/npm/node-which |
-| node-int64 | 0.4.0 | MIT | app de PC (build) | https://github.com/broofa/node-int64 |
-| nopt | 9.0.0 | ISC | app de PC (build) | https://github.com/npm/nopt |
-| normalize-url | 6.1.0 | MIT | app de PC (build) | https://github.com/sindresorhus/normalize-url |
-| object-keys | 1.1.1 | MIT | app de PC (build) | https://github.com/ljharb/object-keys |
-| once | 1.4.0 | ISC | app de PC (build) | https://github.com/isaacs/once |
-| p-cancelable | 2.1.1 | MIT | app de PC (build) | https://github.com/sindresorhus/p-cancelable |
-| p-limit | 3.1.0 | MIT | app de PC (build) | https://github.com/sindresorhus/p-limit |
-| path-is-absolute | 1.0.1 | MIT | app de PC (build) | https://github.com/sindresorhus/path-is-absolute |
-| path-key | 3.1.1 | MIT | app de PC (build) | https://github.com/sindresorhus/path-key |
-| pe-library | 2.0.3 | MIT | app de PC (build) | https://github.com/jet2jet/pe-library-js |
-| picocolors | 1.1.1 | ISC | app de PC (build) | https://github.com/alexeyraspopov/picocolors |
-| picomatch | 4.0.7 | MIT | app de PC (build) | https://github.com/micromatch/picomatch |
-| pkijs | 3.4.3 | BSD-3-Clause | app de PC (build) | https://github.com/PeculiarVentures/PKI.js |
-| plist | 3.1.0 | MIT | app de PC (build) | https://github.com/TooTallNate/node-plist |
-| postject | 1.0.0-alpha.6 | MIT | app de PC (build) | git@github.com:nodejs/postject |
-| commander | 9.5.0 | MIT | app de PC (build) | https://github.com/tj/commander.js |
-| proc-log | 6.1.0 | ISC | app de PC (build) | https://github.com/npm/proc-log |
-| process-nextick-args | 2.0.1 | MIT | app de PC (build) | https://github.com/calvinmetcalf/process-nextick-args |
-| progress | 2.0.3 | MIT | app de PC (build) | https://github.com/visionmedia/node-progress |
-| promise-retry | 2.0.1 | MIT | app de PC (build) | https://github.com/IndigoUnited/node-promise-retry |
-| proper-lockfile | 4.1.2 | MIT | app de PC (build) | git@github.com:moxystudio/node-proper-lockfile |
-| pump | 3.0.4 | MIT | app de PC (build) | https://github.com/mafintosh/pump |
-| pvtsutils | 1.3.6 | MIT | app de PC (build) | https://github.com/PeculiarVentures/pvtsutils |
-| pvutils | 1.2.0 | MIT | app de PC (build) | https://github.com/PeculiarVentures/pvutils |
-| quick-lru | 5.1.1 | MIT | app de PC (build) | https://github.com/sindresorhus/quick-lru |
-| read-binary-file-arch | 1.0.6 | MIT | app de PC (build) | ssh://git@github.com/samuelmaddock/read-binary-file-arch |
-| readable-stream | 2.3.8 | MIT | app de PC (build) | https://github.com/nodejs/readable-stream |
-| require-directory | 2.1.1 | MIT | app de PC (build) | https://github.com/troygoode/node-require-directory |
-| require-from-string | 2.0.2 | MIT | app de PC (build) | https://github.com/floatdrop/require-from-string |
-| resedit | 3.1.1 | MIT | app de PC (build) | https://github.com/jet2jet/resedit-js |
-| resolve-alpn | 1.2.1 | MIT | app de PC (build) | https://github.com/szmarczak/resolve-alpn |
-| responselike | 2.0.1 | MIT | app de PC (build) | https://github.com/sindresorhus/responselike |
-| retry | 0.12.0 | MIT | app de PC (build) | https://github.com/tim-kos/node-retry |
-| rimraf | 2.6.3 | ISC | app de PC (build) | https://github.com/isaacs/rimraf |
-| roarr | 2.15.4 | BSD-3-Clause | app de PC (build) | git@github.com:gajus/roarr |
-| safe-buffer | 5.1.2 | MIT | app de PC (build) | https://github.com/feross/safe-buffer |
-| sanitize-filename | 1.6.5 | WTFPL OR ISC | app de PC (build) | git@github.com:parshap/node-sanitize-filename |
-| sax | 1.6.1 | BlueOak-1.0.0 | app de PC (build) | ssh://git@github.com/isaacs/sax-js |
-| semver | 7.8.6 | ISC | app de PC (build) | https://github.com/npm/node-semver |
-| semver-compare | 1.0.0 | MIT | app de PC (build) | https://github.com/substack/semver-compare |
-| serialize-error | 7.0.1 | MIT | app de PC (build) | https://github.com/sindresorhus/serialize-error |
-| shebang-command | 2.0.0 | MIT | app de PC (build) | https://github.com/kevva/shebang-command |
-| shebang-regex | 3.0.0 | MIT | app de PC (build) | https://github.com/sindresorhus/shebang-regex |
-| signal-exit | 3.0.7 | ISC | app de PC (build) | https://github.com/tapjs/signal-exit |
-| simple-update-notifier | 2.0.0 | MIT | app de PC (build) | https://github.com/alexbrazier/simple-update-notifier |
-| source-map | 0.6.1 | BSD-3-Clause | app de PC (build) | http://github.com/mozilla/source-map |
-| source-map-support | 0.5.21 | MIT | app de PC (build) | https://github.com/evanw/node-source-map-support |
-| sprintf-js | 1.1.3 | BSD-3-Clause | app de PC (build) | https://github.com/alexei/sprintf.js |
-| stat-mode | 1.0.0 | MIT | app de PC (build) | https://github.com/TooTallNate/stat-mode |
-| string_decoder | 1.1.1 | MIT | app de PC (build) | https://github.com/nodejs/string_decoder |
-| string-width | 4.2.3 | MIT | app de PC (build) | https://github.com/sindresorhus/string-width |
-| strip-ansi | 6.0.1 | MIT | app de PC (build) | https://github.com/chalk/strip-ansi |
-| sumchecker | 3.0.1 | Apache-2.0 | app de PC (build) | https://github.com/malept/sumchecker |
-| supports-color | 7.2.0 | MIT | app de PC (build) | https://github.com/chalk/supports-color |
-| tar | 7.5.23 | BlueOak-1.0.0 | app de PC (build) | https://github.com/isaacs/node-tar |
-| yallist | 5.0.0 | BlueOak-1.0.0 | app de PC (build) | https://github.com/isaacs/yallist |
-| temp | 0.9.4 | MIT | app de PC (build) | https://github.com/bruce/node-temp |
-| temp-file | 3.4.0 | MIT | app de PC (build) | https://github.com/develar/temp-file |
-| tiny-async-pool | 1.3.0 | MIT | app de PC (build) | git@github.com:rxaviers/async-pool |
-| semver | 5.7.3 | ISC | app de PC (build) | https://github.com/npm/node-semver |
-| tinyglobby | 0.2.17 | MIT | app de PC (build) | https://github.com/SuperchupuDev/tinyglobby |
-| tmp | 0.2.7 | MIT | app de PC (build) | https://github.com/raszi/node-tmp |
-| tmp-promise | 3.0.3 | MIT | app de PC (build) | https://github.com/benjamingr/tmp-promise |
-| truncate-utf8-bytes | 1.0.2 | WTFPL | app de PC (build) | https://github.com/parshap/truncate-utf8-bytes |
-| tslib | 2.9.1 | 0BSD | app de PC (build) | https://github.com/Microsoft/tslib |
-| type-fest | 0.13.1 | (MIT OR CC0-1.0) | app de PC (build) | https://github.com/sindresorhus/type-fest |
-| undici | 7.30.2 | MIT | app de PC (build) | https://github.com/nodejs/undici |
-| undici-types | 7.24.6 | MIT | app de PC (build) | https://github.com/nodejs/undici |
-| universalify | 2.0.1 | MIT | app de PC (build) | https://github.com/RyanZim/universalify |
-| unzipper | 0.12.5 | MIT | app de PC (build) | https://github.com/ZJONSSON/node-unzipper |
-| fs-extra | 11.3.1 | MIT | app de PC (build) | https://github.com/jprichardson/node-fs-extra |
-| utf8-byte-length | 1.0.5 | (WTFPL OR MIT) | app de PC (build) | https://github.com/parshap/utf8-byte-length |
-| util-deprecate | 1.0.2 | MIT | app de PC (build) | https://github.com/TooTallNate/util-deprecate |
-| webcrypto-core | 1.9.2 | MIT | app de PC (build) | https://github.com/PeculiarVentures/webcrypto-core |
-| which | 5.0.0 | ISC | app de PC (build) | https://github.com/npm/node-which |
-| wrap-ansi | 7.0.0 | MIT | app de PC (build) | https://github.com/chalk/wrap-ansi |
-| wrappy | 1.0.2 | ISC | app de PC (build) | https://github.com/npm/wrappy |
-| ws | 8.23.0 | MIT | app de PC | https://github.com/websockets/ws |
-| xmlbuilder | 15.1.1 | MIT | app de PC (build) | https://github.com/oozcitak/xmlbuilder-js |
-| y18n | 5.0.8 | ISC | app de PC (build) | https://github.com/yargs/y18n |
-| yallist | 4.0.0 | ISC | app de PC (build) | https://github.com/isaacs/yallist |
-| yargs | 17.7.3 | MIT | app de PC (build) | https://github.com/yargs/yargs |
-| yargs-parser | 21.1.1 | ISC | app de PC (build) | https://github.com/yargs/yargs-parser |
-| yocto-queue | 0.1.0 | MIT | app de PC (build) | https://github.com/sindresorhus/yocto-queue |
+| @electron-internal/extract-zip | 1.0.8 | MIT | app de PC (build) |  |
+| @electron/asar | 3.4.1 | MIT | app de PC (build) |  |
+| balanced-match | 1.0.2 | MIT | app de PC (build) |  |
+| brace-expansion | 1.1.22 | MIT | app de PC (build) |  |
+| minimatch | 3.1.5 | ISC | app de PC (build) |  |
+| @electron/fuses | 1.8.0 | MIT | app de PC (build) |  |
+| fs-extra | 9.1.0 | MIT | app de PC (build) |  |
+| @electron/get | 5.1.0 | MIT | app de PC (build) |  |
+| @electron/notarize | 2.5.0 | MIT | app de PC (build) |  |
+| fs-extra | 9.1.0 | MIT | app de PC (build) |  |
+| @electron/osx-sign | 1.3.3 | BSD-2-Clause | app de PC (build) |  |
+| isbinaryfile | 4.0.10 | MIT | app de PC (build) |  |
+| @electron/rebuild | 4.2.1 | MIT | app de PC (build) |  |
+| @electron/universal | 2.0.3 | MIT | app de PC (build) |  |
+| balanced-match | 1.0.2 | MIT | app de PC (build) |  |
+| brace-expansion | 2.1.8 | MIT | app de PC (build) |  |
+| fs-extra | 11.4.1 | MIT | app de PC (build) |  |
+| minimatch | 9.0.9 | ISC | app de PC (build) |  |
+| @electron/windows-sign | 1.2.2 | BSD-2-Clause | app de PC (build) |  |
+| fs-extra | 11.4.1 | MIT | app de PC (build) |  |
+| @isaacs/fs-minipass | 4.0.1 | ISC | app de PC (build) |  |
+| @malept/cross-spawn-promise | 2.0.0 | Apache-2.0 | app de PC (build) |  |
+| @malept/flatpak-bundler | 0.4.0 | MIT | app de PC (build) |  |
+| fs-extra | 9.1.0 | MIT | app de PC (build) |  |
+| @noble/hashes | 1.8.0 | MIT | app de PC (build) |  |
+| @peculiar/asn1-schema | 2.11.1 | MIT | app de PC (build) |  |
+| @peculiar/json-schema | 1.1.12 | MIT | app de PC (build) |  |
+| @peculiar/utils | 2.0.3 | MIT | app de PC (build) |  |
+| @peculiar/webcrypto | 1.7.2 | MIT | app de PC (build) |  |
+| @sindresorhus/is | 4.6.0 | MIT | app de PC (build) |  |
+| @szmarczak/http-timer | 4.0.6 | MIT | app de PC (build) |  |
+| @types/cacheable-request | 6.0.3 | MIT | app de PC (build) |  |
+| @types/debug | 4.1.13 | MIT | app de PC (build) |  |
+| @types/fs-extra | 9.0.13 | MIT | app de PC (build) |  |
+| @types/http-cache-semantics | 4.2.0 | MIT | app de PC (build) |  |
+| @types/keyv | 3.1.4 | MIT | app de PC (build) |  |
+| @types/ms | 2.1.0 | MIT | app de PC (build) |  |
+| @types/node | 24.19.2 | MIT | app de PC (build) |  |
+| @types/responselike | 1.0.3 | MIT | app de PC (build) |  |
+| @xmldom/xmldom | 0.8.15 | MIT | app de PC (build) |  |
+| abbrev | 4.0.0 | ISC | app de PC (build) |  |
+| agent-base | 7.1.4 | MIT | app de PC (build) |  |
+| ajv | 8.20.0 | MIT | app de PC (build) |  |
+| ansi-regex | 5.0.1 | MIT | app de PC (build) |  |
+| ansi-styles | 4.3.0 | MIT | app de PC (build) |  |
+| app-builder-lib | 26.18.0 | MIT | app de PC (build) |  |
+| @electron/get | 3.1.0 | MIT | app de PC (build) |  |
+| fs-extra | 8.1.0 | MIT | app de PC (build) |  |
+| semver | 6.3.2 | ISC | app de PC (build) |  |
+| ci-info | 4.3.1 | MIT | app de PC (build) |  |
+| env-paths | 2.2.1 | MIT | app de PC (build) |  |
+| jsonfile | 4.0.0 | MIT | app de PC (build) |  |
+| pe-library | 0.4.1 | MIT | app de PC (build) |  |
+| resedit | 1.7.2 | MIT | app de PC (build) |  |
+| semver | 7.7.4 | ISC | app de PC (build) |  |
+| universalify | 0.1.2 | MIT | app de PC (build) |  |
+| argparse | 2.0.1 | Python-2.0 | app de PC (build) |  |
+| asn1js | 3.1.0 | BSD-3-Clause | app de PC (build) |  |
+| async | 3.2.6 | MIT | app de PC (build) |  |
+| async-exit-hook | 2.0.1 | MIT | app de PC (build) |  |
+| asynckit | 0.4.0 | MIT | app de PC (build) |  |
+| at-least-node | 1.0.0 | ISC | app de PC (build) |  |
+| aws4 | 1.13.2 | MIT | app de PC (build) |  |
+| balanced-match | 4.0.4 | MIT | app de PC (build) |  |
+| base64-js | 1.5.1 | MIT | app de PC (build) |  |
+| bluebird | 3.7.2 | MIT | app de PC (build) |  |
+| boolean | 3.2.0 | MIT | app de PC (build) |  |
+| brace-expansion | 5.0.13 | MIT | app de PC (build) |  |
+| buffer-from | 1.1.2 | MIT | app de PC (build) |  |
+| builder-util | 26.16.0 | MIT | app de PC (build) |  |
+| builder-util-runtime | 9.7.0 | MIT | app de PC (build) |  |
+| bytestreamjs | 2.0.1 | BSD-3-Clause | app de PC (build) |  |
+| cacheable-lookup | 5.0.4 | MIT | app de PC (build) |  |
+| cacheable-request | 7.0.4 | MIT | app de PC (build) |  |
+| call-bind-apply-helpers | 1.0.2 | MIT | app de PC (build) |  |
+| chalk | 4.1.2 | MIT | app de PC (build) |  |
+| chownr | 3.0.0 | BlueOak-1.0.0 | app de PC (build) |  |
+| chromium-pickle-js | 0.2.0 | MIT | app de PC (build) |  |
+| ci-info | 4.5.0 | MIT | app de PC (build) |  |
+| cliui | 8.0.1 | ISC | app de PC (build) |  |
+| clone-response | 1.0.3 | MIT | app de PC (build) |  |
+| color-convert | 2.0.1 | MIT | app de PC (build) |  |
+| color-name | 1.1.4 | MIT | app de PC (build) |  |
+| combined-stream | 1.0.8 | MIT | app de PC (build) |  |
+| commander | 5.1.0 | MIT | app de PC (build) |  |
+| compare-version | 0.1.2 | MIT | app de PC (build) |  |
+| concat-map | 0.0.1 | MIT | app de PC (build) |  |
+| core-util-is | 1.0.3 | MIT | app de PC (build) |  |
+| cross-dirname | 0.1.0 | MIT | app de PC (build) |  |
+| cross-spawn | 7.0.6 | MIT | app de PC (build) |  |
+| isexe | 2.0.0 | ISC | app de PC (build) |  |
+| which | 2.0.2 | ISC | app de PC (build) |  |
+| debug | 4.4.3 | MIT | app de PC (build) |  |
+| decompress-response | 6.0.0 | MIT | app de PC (build) |  |
+| mimic-response | 3.1.0 | MIT | app de PC (build) |  |
+| defer-to-connect | 2.0.1 | MIT | app de PC (build) |  |
+| define-data-property | 1.1.4 | MIT | app de PC (build) |  |
+| define-properties | 1.2.1 | MIT | app de PC (build) |  |
+| delayed-stream | 1.0.0 | MIT | app de PC (build) |  |
+| detect-node | 2.1.0 | MIT | app de PC (build) |  |
+| dir-compare | 4.2.0 | MIT | app de PC (build) |  |
+| balanced-match | 1.0.2 | MIT | app de PC (build) |  |
+| brace-expansion | 1.1.22 | MIT | app de PC (build) |  |
+| minimatch | 3.1.5 | ISC | app de PC (build) |  |
+| dmg-builder | 26.18.0 | MIT | app de PC (build) |  |
+| dotenv | 16.6.1 | BSD-2-Clause | app de PC (build) |  |
+| dotenv-expand | 11.0.7 | BSD-2-Clause | app de PC (build) |  |
+| dunder-proto | 1.0.1 | MIT | app de PC (build) |  |
+| duplexer2 | 0.1.4 | BSD-3-Clause | app de PC (build) |  |
+| ejs | 3.1.10 | Apache-2.0 | app de PC (build) |  |
+| electron | 45.4.1 | MIT | app de PC (build) |  |
+| electron-builder | 26.18.0 | MIT | app de PC (build) |  |
+| electron-builder-squirrel-windows | 26.18.0 | MIT | app de PC (build) |  |
+| electron-publish | 26.18.0 | MIT | app de PC (build) |  |
+| electron-winstaller | 5.4.0 | MIT | app de PC (build) |  |
+| fs-extra | 7.0.1 | MIT | app de PC (build) |  |
+| jsonfile | 4.0.0 | MIT | app de PC (build) |  |
+| universalify | 0.1.2 | MIT | app de PC (build) |  |
+| emoji-regex | 8.0.0 | MIT | app de PC (build) |  |
+| end-of-stream | 1.4.5 | MIT | app de PC (build) |  |
+| env-paths | 3.0.0 | MIT | app de PC (build) |  |
+| err-code | 2.0.3 | MIT | app de PC (build) |  |
+| es-define-property | 1.0.1 | MIT | app de PC (build) |  |
+| es-errors | 1.3.0 | MIT | app de PC (build) |  |
+| es-object-atoms | 1.1.2 | MIT | app de PC (build) |  |
+| es-set-tostringtag | 2.1.0 | MIT | app de PC (build) |  |
+| es6-error | 4.1.1 | MIT | app de PC (build) |  |
+| escalade | 3.2.0 | MIT | app de PC (build) |  |
+| escape-string-regexp | 4.0.0 | MIT | app de PC (build) |  |
+| exponential-backoff | 3.1.3 | Apache-2.0 | app de PC (build) |  |
+| fast-deep-equal | 3.1.3 | MIT | app de PC (build) |  |
+| fast-uri | 3.1.9 | BSD-3-Clause | app de PC (build) |  |
+| fdir | 6.5.0 | MIT | app de PC (build) |  |
+| filelist | 1.0.6 | Apache-2.0 | app de PC (build) |  |
+| balanced-match | 1.0.2 | MIT | app de PC (build) |  |
+| brace-expansion | 2.1.8 | MIT | app de PC (build) |  |
+| minimatch | 5.1.9 | ISC | app de PC (build) |  |
+| form-data | 4.0.6 | MIT | app de PC (build) |  |
+| fs-extra | 10.1.0 | MIT | app de PC (build) |  |
+| fs.realpath | 1.0.0 | ISC | app de PC (build) |  |
+| function-bind | 1.1.2 | MIT | app de PC (build) |  |
+| get-caller-file | 2.0.5 | ISC | app de PC (build) |  |
+| get-intrinsic | 1.3.0 | MIT | app de PC (build) |  |
+| get-proto | 1.0.1 | MIT | app de PC (build) |  |
+| get-stream | 5.2.0 | MIT | app de PC (build) |  |
+| glob | 7.2.3 | ISC | app de PC (build) |  |
+| balanced-match | 1.0.2 | MIT | app de PC (build) |  |
+| brace-expansion | 1.1.22 | MIT | app de PC (build) |  |
+| minimatch | 3.1.5 | ISC | app de PC (build) |  |
+| global-agent | 3.0.0 | BSD-3-Clause | app de PC (build) |  |
+| globalthis | 1.0.4 | MIT | app de PC (build) |  |
+| gopd | 1.2.0 | MIT | app de PC (build) |  |
+| got | 11.8.6 | MIT | app de PC (build) |  |
+| graceful-fs | 4.2.12 | BlueOak-1.0.0 | app de PC (build) |  |
+| has-flag | 4.0.0 | MIT | app de PC (build) |  |
+| has-property-descriptors | 1.0.2 | MIT | app de PC (build) |  |
+| has-symbols | 1.1.0 | MIT | app de PC (build) |  |
+| has-tostringtag | 1.0.2 | MIT | app de PC (build) |  |
+| hasown | 2.0.4 | MIT | app de PC (build) |  |
+| hosted-git-info | 4.1.0 | ISC | app de PC (build) |  |
+| http-cache-semantics | 4.3.0 | BSD-2-Clause | app de PC (build) |  |
+| http-proxy-agent | 7.0.2 | MIT | app de PC (build) |  |
+| http2-wrapper | 1.0.3 | MIT | app de PC (build) |  |
+| https-proxy-agent | 7.0.6 | MIT | app de PC (build) |  |
+| inflight | 1.0.6 | ISC | app de PC (build) |  |
+| inherits | 2.0.4 | ISC | app de PC (build) |  |
+| is-fullwidth-code-point | 3.0.0 | MIT | app de PC (build) |  |
+| isarray | 1.0.0 | MIT | app de PC (build) |  |
+| isbinaryfile | 5.0.7 | MIT | app de PC (build) |  |
+| isexe | 3.1.5 | BlueOak-1.0.0 | app de PC (build) |  |
+| jake | 10.9.4 | Apache-2.0 | app de PC (build) |  |
+| jiti | 2.7.0 | MIT | app de PC (build) |  |
+| js-yaml | 4.3.2 | MIT | app de PC (build) |  |
+| json-buffer | 3.0.1 | MIT | app de PC (build) |  |
+| json-schema-traverse | 1.0.0 | MIT | app de PC (build) |  |
+| json-stringify-safe | 5.0.1 | ISC | app de PC (build) |  |
+| json5 | 2.2.3 | MIT | app de PC (build) |  |
+| jsonfile | 6.2.1 | MIT | app de PC (build) |  |
+| keyv | 4.5.4 | MIT | app de PC (build) |  |
+| lazy-val | 1.0.5 | MIT | app de PC (build) |  |
+| lodash | 4.18.1 | MIT | app de PC (build) |  |
+| lowercase-keys | 2.0.0 | MIT | app de PC (build) |  |
+| lru-cache | 6.0.0 | ISC | app de PC (build) |  |
+| matcher | 3.0.0 | MIT | app de PC (build) |  |
+| math-intrinsics | 1.1.0 | MIT | app de PC (build) |  |
+| mime | 2.6.0 | MIT | app de PC (build) |  |
+| mime-db | 1.52.0 | MIT | app de PC (build) |  |
+| mime-types | 2.1.35 | MIT | app de PC (build) |  |
+| mimic-response | 1.0.1 | MIT | app de PC (build) |  |
+| minimatch | 10.2.6 | BlueOak-1.0.0 | app de PC (build) |  |
+| minimist | 1.2.8 | MIT | app de PC (build) |  |
+| minipass | 7.1.3 | BlueOak-1.0.0 | app de PC (build) |  |
+| minizlib | 3.1.0 | MIT | app de PC (build) |  |
+| mkdirp | 0.5.6 | MIT | app de PC (build) |  |
+| ms | 2.1.3 | MIT | app de PC (build) |  |
+| node-abi | 4.40.0 | MIT | app de PC (build) |  |
+| node-api-version | 0.2.1 | MIT | app de PC (build) |  |
+| node-gyp | 12.4.0 | MIT | app de PC (build) |  |
+| env-paths | 2.2.1 | MIT | app de PC (build) |  |
+| isexe | 4.0.0 | BlueOak-1.0.0 | app de PC (build) |  |
+| undici | 6.29.1 | MIT | app de PC (build) |  |
+| which | 6.0.1 | ISC | app de PC (build) |  |
+| node-int64 | 0.4.0 | MIT | app de PC (build) |  |
+| nopt | 9.0.0 | ISC | app de PC (build) |  |
+| normalize-url | 6.1.0 | MIT | app de PC (build) |  |
+| object-keys | 1.1.1 | MIT | app de PC (build) |  |
+| once | 1.4.0 | ISC | app de PC (build) |  |
+| p-cancelable | 2.1.1 | MIT | app de PC (build) |  |
+| p-limit | 3.1.0 | MIT | app de PC (build) |  |
+| path-is-absolute | 1.0.1 | MIT | app de PC (build) |  |
+| path-key | 3.1.1 | MIT | app de PC (build) |  |
+| pe-library | 2.0.3 | MIT | app de PC (build) |  |
+| picocolors | 1.1.1 | ISC | app de PC (build) |  |
+| picomatch | 4.0.7 | MIT | app de PC (build) |  |
+| pkijs | 3.4.3 | BSD-3-Clause | app de PC (build) |  |
+| plist | 3.1.0 | MIT | app de PC (build) |  |
+| postject | 1.0.0-alpha.6 | MIT | app de PC (build) |  |
+| commander | 9.5.0 | MIT | app de PC (build) |  |
+| proc-log | 6.1.0 | ISC | app de PC (build) |  |
+| process-nextick-args | 2.0.1 | MIT | app de PC (build) |  |
+| progress | 2.0.3 | MIT | app de PC (build) |  |
+| promise-retry | 2.0.1 | MIT | app de PC (build) |  |
+| proper-lockfile | 4.1.2 | MIT | app de PC (build) |  |
+| pump | 3.0.4 | MIT | app de PC (build) |  |
+| pvtsutils | 1.3.6 | MIT | app de PC (build) |  |
+| pvutils | 1.2.0 | MIT | app de PC (build) |  |
+| quick-lru | 5.1.1 | MIT | app de PC (build) |  |
+| read-binary-file-arch | 1.0.6 | MIT | app de PC (build) |  |
+| readable-stream | 2.3.8 | MIT | app de PC (build) |  |
+| require-directory | 2.1.1 | MIT | app de PC (build) |  |
+| require-from-string | 2.0.2 | MIT | app de PC (build) |  |
+| resedit | 3.1.1 | MIT | app de PC (build) |  |
+| resolve-alpn | 1.2.1 | MIT | app de PC (build) |  |
+| responselike | 2.0.1 | MIT | app de PC (build) |  |
+| retry | 0.12.0 | MIT | app de PC (build) |  |
+| rimraf | 2.6.3 | ISC | app de PC (build) |  |
+| roarr | 2.15.4 | BSD-3-Clause | app de PC (build) |  |
+| safe-buffer | 5.1.2 | MIT | app de PC (build) |  |
+| sanitize-filename | 1.6.5 | WTFPL OR ISC | app de PC (build) |  |
+| sax | 1.6.1 | BlueOak-1.0.0 | app de PC (build) |  |
+| semver | 7.8.6 | ISC | app de PC (build) |  |
+| semver-compare | 1.0.0 | MIT | app de PC (build) |  |
+| serialize-error | 7.0.1 | MIT | app de PC (build) |  |
+| shebang-command | 2.0.0 | MIT | app de PC (build) |  |
+| shebang-regex | 3.0.0 | MIT | app de PC (build) |  |
+| signal-exit | 3.0.7 | ISC | app de PC (build) |  |
+| simple-update-notifier | 2.0.0 | MIT | app de PC (build) |  |
+| source-map | 0.6.1 | BSD-3-Clause | app de PC (build) |  |
+| source-map-support | 0.5.21 | MIT | app de PC (build) |  |
+| sprintf-js | 1.1.3 | BSD-3-Clause | app de PC (build) |  |
+| stat-mode | 1.0.0 | MIT | app de PC (build) |  |
+| string_decoder | 1.1.1 | MIT | app de PC (build) |  |
+| string-width | 4.2.3 | MIT | app de PC (build) |  |
+| strip-ansi | 6.0.1 | MIT | app de PC (build) |  |
+| sumchecker | 3.0.1 | Apache-2.0 | app de PC (build) |  |
+| supports-color | 7.2.0 | MIT | app de PC (build) |  |
+| tar | 7.5.23 | BlueOak-1.0.0 | app de PC (build) |  |
+| yallist | 5.0.0 | BlueOak-1.0.0 | app de PC (build) |  |
+| temp | 0.9.4 | MIT | app de PC (build) |  |
+| temp-file | 3.4.0 | MIT | app de PC (build) |  |
+| tiny-async-pool | 1.3.0 | MIT | app de PC (build) |  |
+| semver | 5.7.3 | ISC | app de PC (build) |  |
+| tinyglobby | 0.2.17 | MIT | app de PC (build) |  |
+| tmp | 0.2.7 | MIT | app de PC (build) |  |
+| tmp-promise | 3.0.3 | MIT | app de PC (build) |  |
+| truncate-utf8-bytes | 1.0.2 | WTFPL | app de PC (build) |  |
+| tslib | 2.9.1 | 0BSD | app de PC (build) |  |
+| type-fest | 0.13.1 | (MIT OR CC0-1.0) | app de PC (build) |  |
+| undici | 7.30.2 | MIT | app de PC (build) |  |
+| undici-types | 7.24.6 | MIT | app de PC (build) |  |
+| universalify | 2.0.1 | MIT | app de PC (build) |  |
+| unzipper | 0.12.5 | MIT | app de PC (build) |  |
+| fs-extra | 11.3.1 | MIT | app de PC (build) |  |
+| utf8-byte-length | 1.0.5 | (WTFPL OR MIT) | app de PC (build) |  |
+| util-deprecate | 1.0.2 | MIT | app de PC (build) |  |
+| webcrypto-core | 1.9.2 | MIT | app de PC (build) |  |
+| which | 5.0.0 | ISC | app de PC (build) |  |
+| wrap-ansi | 7.0.0 | MIT | app de PC (build) |  |
+| wrappy | 1.0.2 | ISC | app de PC (build) |  |
+| ws | 8.23.0 | MIT | app de PC |  |
+| xmlbuilder | 15.1.1 | MIT | app de PC (build) |  |
+| y18n | 5.0.8 | ISC | app de PC (build) |  |
+| yallist | 4.0.0 | ISC | app de PC (build) |  |
+| yargs | 17.7.3 | MIT | app de PC (build) |  |
+| yargs-parser | 21.1.1 | ISC | app de PC (build) |  |
+| yocto-queue | 0.1.0 | MIT | app de PC (build) |  |

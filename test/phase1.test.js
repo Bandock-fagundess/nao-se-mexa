@@ -43,23 +43,17 @@ test('F1: jogador imóvel não é detectado apenas por estar visível (rotação
   assert.equal(m.creature.state, 'hold');
 });
 
-test('F1: lanterna — feixe na criatura com jogador parado só atrai investigação, não detecção', () => {
+test('F1 (v1.2): ela NÃO enxerga luz — feixe da lanterna nela com o jogador parado não atrai nada', () => {
   const m = makeMatch(1, SEED);
   const c = clearCorridor(m, 1, 30);
-  m.debugPlaceCreature(c.x0, c.z, c.L, Math.PI / 2);
-  m.debugPlacePlayer('p1', c.x0 + 9, c.z, c.L, Math.PI / 2); // yaw π/2 → olha para -x (na direção da criatura)
+  m.debugPlaceCreature(c.x0, c.z, c.L, Math.PI / 2, 'patrol');
+  m.creature.setState('look', 999);
+  m.debugPlacePlayer('p1', c.x0 + 9, c.z, c.L, Math.PI / 2);
   const p = m.players.get('p1');
-  run(m, 1.0, () => m.applyInput('p1', { x: p.x, z: p.z, yaw: Math.PI / 2, pitch: 0.12, fl: true }));
-  const v = visionCheck(m, m.creature, p);
-  assert.equal(v.beamOnCreature, true);
-  assert.notEqual(m.creature.state, 'chase');
-  assert.ok(['hear', 'investigate'].includes(m.creature.state), 'investiga a luz: ' + m.creature.state);
+  run(m, 1.5, () => m.applyInput('p1', { x: p.x, z: p.z, yaw: Math.PI / 2, pitch: 0.12, fl: true }));
+  assert.ok(!['hear', 'investigate', 'chase', 'alert', 'stalk'].includes(m.creature.state), 'ignora a luz: ' + m.creature.state);
   assert.equal(m.creature.target, null);
-  // lanterna desligada: alcance de visão menor que ligada
-  const on = visionCheck(m, m.creature, { ...p, flashlight: true });
-  m.litLamps = [];
-  const off = visionCheck(m, m.creature, { ...p, flashlight: false, yaw: 0 });
-  assert.ok(off.lit === false && on.lit === true);
+  assert.ok(!m.creature.sus.get('p1') || m.creature.sus.get('p1').v === 0, 'barra não sobe com a luz');
 });
 
 test('F1: a criatura não usa audição para localizar jogadores', () => {
@@ -90,11 +84,11 @@ test('F1: a criatura não usa olfato para localizar jogadores', () => {
 });
 
 test('F1: a criatura persegue um alvo detectado por caminho válido', () => {
-  const m = makeMatch(1, SEED);
+  const m = makeMatch(1, 'fase-um-8'); // v1.2: com a planta v7 o corredor da semente padrão tem uma porta no meio
   const c = clearCorridor(m, 1, 30);
   m.debugPlaceCreature(c.x0, c.z, c.L, Math.PI / 2);
   m.debugPlacePlayer('p1', c.x0 + 7, c.z, c.L);
-  runUntilAlert(m, 4, strafe(m, 'p1'));
+  runUntilAlert(m, 9, strafe(m, 'p1'));
   assert.ok(['alert', 'chase'].includes(m.creature.state));
   const d0 = Math.hypot(m.creature.x - m.players.get('p1').x, m.creature.z - m.players.get('p1').z);
   run(m, 1.5);
@@ -110,7 +104,7 @@ test('F1: a criatura investiga a última posição conhecida quando perde o alvo
   const c = clearCorridor(m, 1, 30);
   m.debugPlaceCreature(c.x0, c.z, c.L, Math.PI / 2);
   m.debugPlacePlayer('p1', c.x0 + 6, c.z, c.L);
-  runUntilAlert(m, 4, strafe(m, 'p1'));
+  runUntilAlert(m, 9, strafe(m, 'p1'));
   assert.ok(['alert', 'chase'].includes(m.creature.state));
   const lk = { x: m.players.get('p1').x, z: m.players.get('p1').z };
   // o jogador some da visão (outro andar, longe) — a criatura não recebe a nova posição

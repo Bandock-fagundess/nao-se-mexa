@@ -32,6 +32,13 @@ export class AudioEngine {
     this.dist = c.createWaveShaper(); const curve = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; curve[i] = Math.tanh(x * 3); } this.dist.curve = curve;
     this.enabled = true;
     this.music.attach();
+    // v1.2: som que "some/trava": o navegador suspende o contexto (aba em segundo plano, fone trocado, foco) —
+    // retoma em qualquer clique/tecla e quando a aba volta; e limita vozes simultâneas (cada som cria nós novos)
+    const resume = () => { if (this.ctx && this.ctx.state !== 'running') this.ctx.resume().catch(() => { }); };
+    for (const ev of ['pointerdown', 'keydown', 'touchstart']) window.addEventListener(ev, resume, { passive: true });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) resume(); });
+    this.ctx.onstatechange = () => { if (this.ctx.state === 'suspended' && !document.hidden) setTimeout(resume, 200); };
+    this.voiceEnds = [];
   }
   applyVolumes() { if (!this.ctx) return; this.master.gain.value = this.vol.master; this.sfx.gain.value = this.vol.sfx; this.amb.gain.value = this.vol.ambient * 0.8; this.musBus.gain.value = (this.vol.music ?? 0.6) * 0.9; }
   setVolumes(v) { Object.assign(this.vol, v); this.applyVolumes(); }
@@ -47,7 +54,7 @@ export class AudioEngine {
     const c = this.ctx;
     const g = c.createGain();
     if (!pos) { g.connect(bus === 'amb' ? this.amb : this.sfx); return { input: g, gain: g }; }
-    const p = c.createPanner(); p.panningModel = 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = refDistance; p.maxDistance = maxDistance; p.rolloffFactor = rolloff;
+    const p = c.createPanner(); p.panningModel = this.hrtfOk === false ? 'equalpower' : 'HRTF'; p.distanceModel = 'inverse'; p.refDistance = refDistance; p.maxDistance = maxDistance; p.rolloffFactor = rolloff;
     if (p.positionX) { p.positionX.value = pos.x; p.positionY.value = pos.y; p.positionZ.value = pos.z; } else p.setPosition(pos.x, pos.y, pos.z);
     const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 20000; lp.Q.value = 0.5;
     let occGain = 1;
@@ -74,6 +81,12 @@ export class AudioEngine {
   play(kind, pos, opts = {}) {
     if (!this.enabled) return;
     const c = this.ctx, t = this.now + (opts.delay || 0);
+    // v1.2: limite de vozes (sons sobrepostos demais engasgavam o áudio em PCs mais fracos)
+    const now = this.now; this.voiceEnds = (this.voiceEnds || []).filter(e => e > now);
+    const important = ['cstep', 'roar', 'scream', 'kill', 'phase_hit', 'power_down', 'heartbeat', 'win', 'hear', 'turn', 'breath', 'growl'].includes(kind);
+    if (this.voiceEnds.length > (important ? 64 : 40)) return;
+    this.voiceEnds.push(now + (opts.dur || 1.2));
+    if (c.state !== 'running') c.resume().catch(() => { });
     const o = this.out(pos, opts);
     const d = o.input;
     const v = opts.volume ?? 1;
@@ -83,22 +96,28 @@ export class AudioEngine {
         const surf = kind.slice(5);
         const base = surf === 'carpet' ? 0.35 : surf === 'stone' ? 0.8 : surf === 'tile' ? 0.85 : 0.7;
         const f = surf === 'carpet' ? 350 : surf === 'stone' ? 1800 : surf === 'tile' ? 2600 : 700;
-        this.noise(this.white, t, 0.08 + r() * 0.04, d, { f: f * (0.85 + r() * 0.3), q: 1.2, gain: 0.5 * base * v });
-        this.tone(t, 0.09, d, { f: surf === 'carpet' ? 70 : 95 + r() * 20, gain: 0.35 * base * v, f2: 50 });
+        this.noise(this.white, t, 0.06 + r() * 0.03, d, { f: f * (0.85 + r() * 0.3), q: 1.2, gain: 0.45 * base * v });
+        // v1.2: os jogadores são bonecos de madeira — passo curto e leve, um "toc" oco (nada de grave pesado)
+        this.tone(t, 0.05, d, { f: (surf === 'carpet' ? 260 : 380) + r() * 60, f2: 240, gain: 0.22 * base * v, type: 'triangle' });
+        this.tone(t, 0.06, d, { f: surf === 'carpet' ? 90 : 120 + r() * 20, gain: 0.14 * base * v, f2: 80 });
         if (surf === 'wood' && r() < 0.18) this.creak(t + 0.03, d, 0.15 * v);
         if (surf === 'tile' || surf === 'stone') this.noise(this.white, t + 0.01, 0.03, d, { type: 'highpass', f: 4000, gain: 0.15 * v });
         break;
       }
       case 'land': this.noise(this.brown, t, 0.25, d, { type: 'lowpass', f: 400, gain: 0.9 * v }); this.tone(t, 0.18, d, { f: 70, f2: 40, gain: 0.6 * v }); this.creak(t + 0.05, d, 0.2 * v); break;
-      case 'cstep': { // passo pesado da criatura na madeira (v2 fase 2: calcanhar + tábua que ressoa + garras estalando)
-        this.tone(t, 0.42, d, { f: 48 + r() * 8, f2: 26, gain: 1.15 * v });                       // peso (sub-grave)
-        this.noise(this.brown, t, 0.45, d, { type: 'lowpass', f: 240, gain: 1.25 * v });          // baque surdo
-        const board = 120 + r() * 50;                                                              // a tábua vibra
-        this.tone(t + 0.005, 0.28, d, { f: board, f2: board * 0.82, gain: 0.32 * v, type: 'triangle' });
-        this.tone(t + 0.005, 0.18, d, { f: board * 2.7, f2: board * 2.2, gain: 0.08 * v });
-        this.noise(this.white, t, 0.05, d, { f: 900, q: 2, gain: 0.22 * v });
-        for (let i = 0; i < 3; i++) this.noise(this.white, t + 0.11 + i * (0.035 + r() * 0.02), 0.012, d, { f: 3200 + r() * 1500, q: 6, gain: 0.16 * v }); // garras na madeira: tec-tec-tec
-        if (r() < 0.45) this.creak(t + 0.09, d, 0.4 * v, 0.5 + r() * 0.5, 0.5 + r() * 0.4);
+      case 'cstep': { // v1.2: passo da CRIATURA — bem mais pesado e inconfundível: calcanhar + planta (dois baques),
+        // sub-grave longo, a tábua geme, garras estalando e o pé arrastando. Os passos dos jogadores são "toc" de madeira leve.
+        this.tone(t, 0.6, d, { f: 40 + r() * 6, f2: 22, gain: 1.35 * v });                        // peso (sub-grave longo)
+        this.noise(this.brown, t, 0.55, d, { type: 'lowpass', f: 200, gain: 1.45 * v });          // baque surdo 1 (calcanhar)
+        this.tone(t + 0.085, 0.4, d, { f: 34 + r() * 5, f2: 20, gain: 0.95 * v });                 // baque 2 (planta do pé)
+        this.noise(this.brown, t + 0.085, 0.4, d, { type: 'lowpass', f: 160, gain: 1.0 * v });
+        const board = 105 + r() * 40;                                                              // a tábua vibra/geme
+        this.tone(t + 0.005, 0.38, d, { f: board, f2: board * 0.78, gain: 0.36 * v, type: 'triangle' });
+        this.tone(t + 0.005, 0.2, d, { f: board * 2.7, f2: board * 2.1, gain: 0.07 * v });
+        this.noise(this.white, t, 0.05, d, { f: 800, q: 2, gain: 0.18 * v });
+        for (let i = 0; i < 3; i++) this.noise(this.white, t + 0.16 + i * (0.035 + r() * 0.02), 0.012, d, { f: 3000 + r() * 1400, q: 6, gain: 0.14 * v }); // garras: tec-tec-tec
+        this.noise(this.pink, t + 0.22, 0.32, d, { f: 650, f2: 380, q: 1.1, gain: 0.16 * v, a: 0.06 }); // arrasta o pé
+        if (r() < 0.55) this.creak(t + 0.1, d, 0.5 * v, 0.45 + r() * 0.5, 0.45 + r() * 0.4);
         break;
       }
       case 'paper': this.noise(this.pink, t, 0.35, d, { f: 3200, q: 0.9, gain: 0.2 * v, a: 0.02 }); this.noise(this.white, t + 0.12, 0.15, d, { f: 5000, q: 1.2, gain: 0.08 * v, a: 0.01 }); break;

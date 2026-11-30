@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { CELL, W, D, T, LEVELS, ROWS, LIGHTING } from '../../../shared/config.js';
 import { buildProp, buildKey, buildKnockable, B, C, S, RB, mesh, tint } from './props.js';
+import { placeWorkshop } from '../workshop.js';
 import { storyPainting, noteTexture, NOTES, PAINTING_TITLES, windowDrawingsTexture } from '../story.js';
 import { winSize } from './decorboxes.js';
 import { buildExterior } from './exterior.js';
@@ -257,7 +258,8 @@ export function buildMansion(map, world, M) {
   }
   // fusão por material (menos chamadas de desenho)
   for (let L = 0; L < 4; L++) mergeStatic(staticByLevel[L], levels[L], root);
-  placeNotes(map, res, levels, M);
+  // v1.2: sem bilhetes/diários/quadros espalhados — só a Oficina da Mamãe (client/src/workshop.js)
+  placeWorkshop(map, res, levels, M);
 
   // ---------- portas ----------
   for (const d of map.doors) {
@@ -377,6 +379,7 @@ export function buildMansion(map, world, M) {
   for (const dc of map.decor) {
     const y0 = LEVELS[dc.level].y;
     if (dc.kind === 'painting') {
+      continue; // v1.2: nenhum quadro na casa (pedido do Gabriel) — só a oficina conta algo da história
       const g = new THREE.Group(); g.position.set(dc.x, y0 + dc.y, dc.z); g.rotation.y = dc.rot; levels[dc.level].add(g);
       B(g, dc.w + 0.1, dc.h + 0.1, 0.05, M.brass, 0, 0, 0.025, 0x8a6a30);
       // v2 fase 2: quadros que contam a história da família (ver client/src/story.js)
