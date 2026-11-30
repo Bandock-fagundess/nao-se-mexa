@@ -1,6 +1,6 @@
 # NÃO SE MEXA! — Licenças de terceiros
 
-Gerado automaticamente por `scripts/gen-manifest.mjs` a partir de `package-lock.json` e `desktop/package-lock.json` em 2026-11-30T15:14:47.574Z.
+Gerado automaticamente por `scripts/gen-manifest.mjs` a partir de `package-lock.json` e `desktop/package-lock.json` em 2026-11-30T15:14:54.289Z.
 
 ## Autoria
 

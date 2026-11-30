@@ -252,3 +252,26 @@ G/H/I. server/creature.js + shared/config.js AI.suspicion (base .13, near 2.0, r
    antiLinger(): perto (<2,6 m) de jogador parado não detectado por >1,5 s → desiste e vai patrulhar longe (avoidPt 30 s).
    Tempo para detectar andando de lado: 2 m ≈1,5 s · 4 m ≈2 s · 6 m ≈3 s · 8 m ≈7 s.
 Testes atualizados: phases, keys_death, phase1 (luz), v2_ai, director, phase2 (semente), multiplayer (allkeys).
+
+## Verificado no navegador (headless, 30/11) — capturas em e2e/v12-smoke.mjs
+Créditos e Arquivos › EVA ENGINE (3 vídeos tocam), cartão inicial "FASE 1 — ELA ENXERGA", Oficina da Mamãe (mesa com peças,
+boneco na cadeira de balanço, bilhete na escrivaninha e leitor da checklist), chave 1 → apagão com pálpebras → cartão
+"FASE 2 — ELA ESCUTA" (câmera fica em pé, 1,62 m) → nova chave aparece (1 placed) → HUD "chave 2/3"; fuga: cena externa com
+o boneco saindo pela porta, fade, e placar só depois. 0 erros de página.
+
+## EVA ENGINE nos Arquivos
+client/public/eva-engine/*.mp4 (+ .jpg de capa): recortes dos vídeos making-of do Gabriel (engine 0–56 s, personagens 0–29,5 s,
+animações 0–58 s; cortados antes do cartão final/CTA), 540×960, H.264 CRF 29, ~5,5 MB no total. Aba "◆ EVA ENGINE" em
+client/src/files.js (showEva). server/index.js serve .mp4 com Range. Obs.: os vídeos dele têm legendas queimadas; os de
+"menos texto" escolhidos foram estes três (o "Eles faziam tudo juntos…" e os h1/h2/h3 são cenas de história, não usados).
+
+## PENDENTE / ATENÇÃO
+1. PUBLICAR NO RENDER (OBRIGATÓRIO para o online e para a versão itch): a versão web (itch) conecta em
+   wss://nao-se-mexa-krxo.onrender.com/ws. O Render faz deploy automático do GitHub (Bandock-fagundes/nao-se-mexa, main).
+   Eu NÃO tenho acesso de push: o Gabriel precisa subir este código para o GitHub (substituir os arquivos ou `git push` do
+   repositório do zip). Sem isso, a versão do itch vai abrir com o servidor v1.1 (casas GEN 6 ≠ cliente GEN 7 → erro de
+   mapa). O instalador de PC tem servidor embutido e funciona sozinho no solo/LAN.
+2. Nome da mãe confirmado pelo vídeo: "Pony" (workshop.js MOTHER_SIGNATURE). Trocar ali se for outro.
+3. A fonte manuscrita do bilhete usa fontes do sistema (Segoe Print no Windows); sem fonte externa (licença).
+4. Ajuste fino de sensibilidade/áudio depende de teste humano (valores em shared/config.js AI.suspicion e game.js creatureStep).
+5. "Próxima fase — Fase 2" no placar ainda existe (iniciar partida já na fase 2/3 = treino). Avaliar com o Gabriel.
