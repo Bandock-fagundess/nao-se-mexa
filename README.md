@@ -8,7 +8,7 @@ no hall de entrada e fujam antes que **a criatura** toque em alguém (o toque ma
 - **Fase 2 — A criatura escuta:** barulhos chamam a atenção dela (veja os níveis de som abaixo).
 - **Fase 3 — A criatura fareja:** a cada 20–30 s ela para e fareja os rastros deixados pelos jogadores.
 
-### Novidades da v1.1.0 (game jam Apex Horror 2026)
+### Novidades da v1.2.0 (game jam Apex Horror 2026)
 - **As 3 fases na mesma partida:** cada chave colocada na porta causa um **apagão para todos** e o cartão
   "FASE 2 — ELA OUVE" / "FASE 3 — ELA FAREJA"; a 3ª chave abre a porta.
 - **Barra de detecção** (olho no alto da tela + barra sobre a cabeça dela): enche enquanto ela te vê se mexer (mais rápido
@@ -150,24 +150,24 @@ Observação: no plano gratuito o serviço “dorme” sem uso; a primeira conex
 
 ## Versão para PC
 
-O jogo também existe como **programa instalável** (Electron). O app traz o servidor do jogo embutido: o **Solo funciona 100% offline**, e o multiplayer pode usar este PC, o servidor online ou a rede local. A versão aparece no título da janela e no canto do menu (ex.: `PC · v1.1.0`), para diferenciar os instaladores.
+O jogo também existe como **programa instalável** (Electron). O app traz o servidor do jogo embutido: o **Solo funciona 100% offline**, e o multiplayer pode usar este PC, o servidor online ou a rede local. A versão aparece no título da janela e no canto do menu (ex.: `PC · v1.2.0`), para diferenciar os instaladores.
 
 ### Instalar no Windows (10/11, 64 bits)
-1. Baixe `NaoSeMexa-Setup-1.1.0.exe` e abra. O instalador tem o visual do jogo (mansão escura, olhos da criatura, textos em português) e não pede senha de administrador.
+1. Baixe `NaoSeMexa-Setup-1.2.0.exe` e abra. O instalador tem o visual do jogo (mansão escura, olhos da criatura, textos em português) e não pede senha de administrador.
 2. O instalador ainda **não tem assinatura digital** (certificado pago), então o Windows pode mostrar **"O Windows protegeu o computador"** (SmartScreen). Clique em **Mais informações** → **Executar assim mesmo**. O aviso diminui sozinho conforme mais gente baixa a mesma versão.
 3. Siga as telas: boas-vindas → avisos → **"Onde você quer ficar preso?"** (pasta; o padrão é `%LOCALAPPDATA%\Programs\NaoSeMexa`) → instalação → **"Ele acordou. Boa sorte."** com a opção **Entrar na mansão agora**.
 4. Ficam atalhos na **Área de Trabalho** e no **Menu Iniciar** ("NÃO SE MEXA!"). Para desinstalar: *Configurações → Aplicativos → NÃO SE MEXA!* (dá para apagar também o progresso salvo).
-5. Para conferir se o arquivo é o original: `certutil -hashfile NaoSeMexa-Setup-1.1.0.exe SHA256` e compare com o `NaoSeMexa-Setup-1.1.0.exe.sha256` publicado junto.
+5. Para conferir se o arquivo é o original: `certutil -hashfile NaoSeMexa-Setup-1.2.0.exe SHA256` e compare com o `NaoSeMexa-Setup-1.2.0.exe.sha256` publicado junto.
 
 ### Linux (64 bits)
 ```bash
-chmod +x NaoSeMexa-1.1.0.AppImage
-./NaoSeMexa-1.1.0.AppImage
+chmod +x NaoSeMexa-1.2.0.AppImage
+./NaoSeMexa-1.2.0.AppImage
 ```
 (Se não abrir em distribuições sem FUSE 2: `sudo apt install libfuse2`.)
 
 ### Mac
-Há um `NaoSeMexa-1.1.0-mac-x64.zip` **experimental e sem assinatura** (Intel; em Macs M1/M2/M3 roda pelo Rosetta). Descompacte, arraste o app para *Aplicativos* e, se o macOS disser que está "danificado" ou de "desenvolvedor não identificado", rode no Terminal `xattr -cr "/Applications/NÃO SE MEXA!.app"` e abra com botão direito → **Abrir**. Uma versão para Mac sem esses avisos exige um Mac e uma conta de desenvolvedor da Apple.
+Há um `NaoSeMexa-1.2.0-mac-x64.zip` **experimental e sem assinatura** (Intel; em Macs M1/M2/M3 roda pelo Rosetta). Descompacte, arraste o app para *Aplicativos* e, se o macOS disser que está "danificado" ou de "desenvolvedor não identificado", rode no Terminal `xattr -cr "/Applications/NÃO SE MEXA!.app"` e abra com botão direito → **Abrir**. Uma versão para Mac sem esses avisos exige um Mac e uma conta de desenvolvedor da Apple.
 
 ### Teclas do app
 - **F11** — tela cheia (liga/desliga) · **Ctrl+Shift+I** — ferramentas de diagnóstico.
@@ -197,7 +197,7 @@ Saída em `dist-desktop/` na raiz do repositório (ou na pasta de `NSM_OUT=/cami
 - `node_modules/`, `dist/`, `desktop/game/` (cópia gerada do jogo), `desktop/build/installer/art/` e `dist-desktop/` não vão para o ZIP/repositório.
 
 ### Menos avisos de "arquivo suspeito" (e assinatura no futuro)
-Sem certificado não dá para eliminar o SmartScreen, mas o build já faz o que reduz falsos positivos: saída padrão do NSIS/electron-builder (sem UPX, sem compactadores ou ofuscação), metadados completos no `.exe` do jogo e no instalador (Produto "NÃO SE MEXA!", Empresa "NÃO SE MEXA! Jogos", descrição, copyright, versão 1.1.0, appId `com.naosemexa.game`), instalação só no perfil do usuário (sem pedir administrador), nome de arquivo estável e `.sha256` publicado. Se um antivírus reclamar, envie o arquivo como falso positivo (Microsoft: https://www.microsoft.com/wdsi/filesubmission).
+Sem certificado não dá para eliminar o SmartScreen, mas o build já faz o que reduz falsos positivos: saída padrão do NSIS/electron-builder (sem UPX, sem compactadores ou ofuscação), metadados completos no `.exe` do jogo e no instalador (Produto "NÃO SE MEXA!", Empresa "NÃO SE MEXA! Jogos", descrição, copyright, versão 1.2.0, appId `com.naosemexa.game`), instalação só no perfil do usuário (sem pedir administrador), nome de arquivo estável e `.sha256` publicado. Se um antivírus reclamar, envie o arquivo como falso positivo (Microsoft: https://www.microsoft.com/wdsi/filesubmission).
 
 **Para assinar depois** (certificado OV/EV de code signing):
 - Certificado `.pfx`: defina `CSC_LINK=/caminho/certificado.pfx` e `CSC_KEY_PASSWORD=senha` e rode `npm run release -- <versão>`. O electron-builder assina o `NaoSeMexa.exe`; o `scripts/sign.mjs` assina o instalador e o desinstalador (signtool no Windows, `osslsigncode` no Linux/macOS), com carimbo de tempo.

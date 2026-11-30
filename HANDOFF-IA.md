@@ -188,3 +188,67 @@ provavelmente era sensível a tempo/carga).
 - Regras: jogo de terror, trabalho próprio ou assets com permissão, creditar terceiros, nada roubado, seguir as regras do itch.io.
 - Avaliação: Scare Factor, Atmosphere (som, luz), Gameplay, Creativity, Overall.
 - Entregar: página no itch.io com build Windows (e de preferência jogável no navegador), capa, descrição, prints reais, controles, créditos e licenças, aviso de conteúdo, instruções e divulgação de IA generativa (campo do itch).
+
+
+---------------------------------------------------------------------------------------------------------
+# v1.2.0 — SESSÃO DE 30/11/2026 (continuação) — LEIA ISTO PRIMEIRO
+Atualizado: 30/11/2026 (Brasília). Prazo da jam: HOJE 30/11 às 22:00 (Brasília) = 01/12 01:00 UTC.
+Código: zip "nao-se-mexa-v1.2-fonte.zip" (= repo GitHub Bandock-fagundes/nao-se-mexa commit 2af5720 + as mudanças
+abaixo, com histórico git local). Para continuar: descompactar, `npm ci`, `npm run build`, testes por arquivo em paralelo
+(script runtests.sh: roda `node --test test/X.test.js` para cada arquivo em paralelo; em série passa de 2 min).
+
+## Pedidos do Gabriel nesta sessão (resumo fiel)
+A. CRÉDITOS / ARQUIVOS DO JOGO (prioridade 1): não citar o Hark. Autoria do Gabriel; feito na EVA ENGINE (criação dele);
+   com auxílio de IA, incluindo a EVA (Entidade Virtual Adaptativa — assistente pessoal de IA criada por ele desde o início
+   da faculdade de IA, integrada à EVA ENGINE), sem colocar a IA como autora principal. Mostrar um pouco da EVA ENGINE com
+   os vídeos de making-of dele (sem texto/legenda, os de melhor qualidade).
+B. Tirar TODOS os quadros, bilhetes, diários, livros e desenhos interativos. A ÚNICA coisa de história é a OFICINA DA MAMÃE,
+   presente em TODA casa: bonecos de madeira (mesmo modelo dos jogadores), partes na mesa e no chão, um boneco inteiro na
+   cadeira, e um único bilhete interativo: checklist com quadradinhos — Cabeça ✓, Tronco ✓, Braços ✓, Pernas ☐, Mãos ✓,
+   Pés ☐, Olhos ✓, Cabelo ☐ — e "AMOR" escrito 3x e rabiscado com raiva; assinado "Pony" (nome da mãe, visto no vídeo
+   h3-falta-voce). Nada explicado na beta.
+C. Fases: UMA chave por vez. Fase 1 começa com cartão "FASE 1 — ELA ENXERGA" + regra. Chave na porta → apagão para TODOS
+   onde estiverem (gradual, olho fechando), criatura congela onde está (se estiver em cima/vendo alguém: vai para o ponto
+   mais distante de todos; jogadores não são teleportados), cartão "FASE 2 — ELA ESCUTA" + regra por ~8 s, volta aos
+   poucos, nova chave aparece em lugar aleatório. Idem fase 3 "ELA FAREJA". 3ª chave abre a porta. SEM cutscene da câmera
+   caindo ao colocar a chave. Bug: no modo teste, depois de morrer, "jogar de novo" recomeçava na fase em que morreu.
+D. Fuga: cena cinematográfica do boneco saindo pela porta e a tela escurecendo — só para quem fugiu (online: os outros
+   continuam jogando).
+E. Criatura é "ELA" (feminino) em todos os textos.
+F. Som: às vezes não toca/trava; passos da criatura bem mais pesados e distintos dos jogadores; área de escuta média
+   (através de parede, logo acima/abaixo), nem a casa inteira.
+G. Visão ainda sensível demais: ao entrar na visão dela, dar um tempinho e subir devagar.
+H. Ela NÃO enxerga luz: lanterna não atrai nem influencia.
+I. Ela fica parada grudada no jogador por muito tempo (jogador atravessa o corpo): parar a uma certa distância, farejar
+   rápido e ir embora se o jogador estiver parado.
+
+## O que foi FEITO (v1.2, testado com node --test: todos os arquivos passando)
+A. client/index.html (Créditos), client/src/files.js (Autoria), scripts/gen-manifest.mjs (credits.json/licenças):
+   texto novo de autoria (Gabriel + EVA ENGINE + "auxílio de ferramentas de IA, entre elas a EVA"). Nenhuma menção ao Hark
+   no jogo. (HANDOFF/RELATORIO antigos ainda citam o Hark: são documentos internos, NÃO vão no build.)
+B. Oficina: shared/mapgen.js `makeWorkshop()` (chamado em tryGenerate antes de placeFurniture) transforma um cômodo médio do
+   2º andar (fallback térreo) em type 'workshop' ("Oficina da Mamãe"); TEMPLATES.workshop (ktable, desk, rocking_chair,
+   pshelf, crate) + REQUIRED_FURNITURE. GEN_VERSION 6→7 (casas mudaram; cliente e servidor precisam ser da mesma versão).
+   60/60 casas testadas têm a oficina completa e passam no validador.
+   client/src/workshop.js (novo): checklistCanvas() desenha o bilhete; placeWorkshop() põe o boneco sentado na cadeira de
+   balanço (buildTeammate sem acessório/lanterna, pose sentada), 5 partes soltas na mesa e 2 no chão, e o bilhete sobre a
+   escrivaninha (interativo: [E] Ler o bilhete → leitor mostra a imagem).
+   client/src/render/mansion.js: quadros não são mais desenhados (continue no loop de decor) e placeNotes() não é chamado
+   (substituído por placeWorkshop). story.js ficou no código mas não é mais usado para notas/quadros.
+C. server/match.js: keysNeeded = 4 − fase inicial; distributeKeys marca só a 1ª chave 'placed', as outras 'dormant';
+   activateNextKey() no fim do apagão (evento 'keyspawn'); relocateCreatureIfClose() no advancePhase; debug 'allkeys'.
+   shared/config.js: PHASES textos "ELA ENXERGA/ESCUTA/FAREJA" + regras; BLACKOUT = 11 s (fecha 1,6 + cartão 8 + abre 1,4).
+   client/src/blackout.js reescrito (pálpebras fechando/abrindo + blur, cartão). client/src/game.js: evento 'keyspawn';
+   flag blackoutOn → a câmera NÃO cai mais no chão durante o apagão (era o "wl" da cena acordando). server/rooms.js:
+   restart de sala de teste volta para a fase ESCOLHIDA (startPhase), não a fase em que morreu.
+D. client/src/game.js: startEscapeCinematic()/escapeCinematic(): câmera fora da casa, seu boneco sai andando pela porta,
+   fade para preto (~6,4 s) e só então a tela "Você escapou"; o placar final espera a cena terminar.
+E. Textos do tutorial/lobby/HUD trocados para "ela".
+F. client/src/audio.js: retoma o AudioContext em clique/tecla/foco (som "sumindo"), limite de vozes simultâneas (engasgo);
+   'cstep' (passo dela) com dois baques graves, sub longo, tábua, garras e arrasto; passos dos jogadores viraram "toc" leve de
+   madeira. game.js creatureStep: audível até 20 m no mesmo andar e 12 m no andar vizinho, com fade.
+G/H/I. server/creature.js + shared/config.js AI.suspicion (base .13, near 2.0, rampa 0,8 s ao entrar na visão, esvazia mais
+   rápido, stalkAt .65); flashlight não muda nada para ela (sem "investigar a luz"); closeCall para a 2,8 m e olha 0,9–1,5 s;
+   antiLinger(): perto (<2,6 m) de jogador parado não detectado por >1,5 s → desiste e vai patrulhar longe (avoidPt 30 s).
+   Tempo para detectar andando de lado: 2 m ≈1,5 s · 4 m ≈2 s · 6 m ≈3 s · 8 m ≈7 s.
+Testes atualizados: phases, keys_death, phase1 (luz), v2_ai, director, phase2 (semente), multiplayer (allkeys).

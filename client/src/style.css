@@ -444,3 +444,10 @@ body.e2e .screen.on, body.e2e .screen.out, body.e2e .menu-buttons > *, body.e2e 
 #blackout .bo-lid.top { top: 0; border-radius: 0 0 50% 50% / 0 0 30% 30%; transform: translateY(-105%); }
 #blackout .bo-lid.bottom { bottom: 0; border-radius: 50% 50% 0 0 / 30% 30% 0 0; transform: translateY(105%); }
 #blackout .bo-text { z-index: 2; }
+/* v1.2: EVA ENGINE (vídeos de bastidores) */
+#filesOverlay .fx-vids { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 12px; }
+#filesOverlay .fx-vid { margin: 0; width: 240px; background: rgba(0,0,0,.35); border: 1px solid rgba(200,170,120,.18); border-radius: 6px; padding: 8px; }
+#filesOverlay .fx-vid video { width: 100%; aspect-ratio: 9 / 16; background: #000; border-radius: 4px; display: block; }
+#filesOverlay .fx-vid figcaption { font-size: 13px; margin-top: 6px; line-height: 1.35; }
+/* v1.2: cena da fuga — sem HUD por cima */
+body.escaping #hud, body.escaping #prompt, body.escaping #specBar, body.escaping .toast, body.escaping #detectMeter { display: none !important; }

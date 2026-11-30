@@ -24,7 +24,7 @@ export class FilesOverlay {
     }
     this.show(this.cat);
   }
-  close() { if (this.el) this.el.classList.add('hidden'); this.stopPreview(); }
+  close() { if (this.el) this.el.classList.add('hidden'); this.stopPreview(); this.stopVideos && this.stopVideos(); }
   build() {
     const el = this.el = document.createElement('div');
     el.id = 'filesOverlay'; el.className = 'hidden';
@@ -42,7 +42,7 @@ export class FilesOverlay {
   renderTree() {
     const cats = this.data.categories;
     const groups = []; for (const c of cats) { let g = groups.find(x => x.folder === c.folder); if (!g) groups.push(g = { folder: c.folder, items: [] }); g.items.push(c); }
-    let h = `<div class="fx-item${this.cat === 'autoria' ? ' on' : ''}" data-cat="autoria">✦ Autoria</div>`;
+    let h = `<div class="fx-item${this.cat === 'autoria' ? ' on' : ''}" data-cat="autoria">✦ Autoria</div><div class="fx-item" data-cat="eva">◆ EVA ENGINE</div>`;
     for (const g of groups) {
       if (g.items.length === 1 && g.items[0].name.startsWith(g.folder.split('/')[0])) h += `<div class="fx-item" data-cat="${g.items[0].id}">▸ ${esc(g.folder)}</div>`;
       else { h += `<div class="fx-folder">▾ ${esc(g.folder)}</div>`; for (const c of g.items) h += `<div class="fx-item sub" data-cat="${c.id}">▸ ${esc(c.name)}</div>`; }
@@ -54,10 +54,11 @@ export class FilesOverlay {
     this.status.textContent = `${this.data.files.length} arquivos · ${fmtSize(tot)} · versão ${this.data.version} · lista gerada em ${fmtDate(this.data.generated)} · ${this.data.note}`;
   }
   show(cat) {
-    this.cat = cat; this.stopPreview();
+    this.cat = cat; this.stopPreview(); this.stopVideos();
     this.side.querySelectorAll('.fx-item').forEach(n => n.classList.toggle('on', n.dataset.cat === cat));
     if (cat === 'autoria') return this.showAuthorship();
     if (cat === 'licencas') return this.showLicenses();
+    if (cat === 'eva') return this.showEva();
     const c = this.data.categories.find(x => x.id === cat); if (!c) return;
     this.pathEl.textContent = `NÃO SE MEXA! › ${c.folder}${c.name !== c.folder ? ' › ' + c.name : ''}`;
     const files = this.data.files.filter(f => f.cat === cat);
@@ -163,6 +164,21 @@ export class FilesOverlay {
       <li><b>Integridade:</b> o SHA-256 de cada arquivo identifica exatamente a versão publicada; a lista é gerada automaticamente no build.</li></ul>
       <p class="fx-muted">Este visualizador mostra só trechos curtos como imagem; o código-fonte completo não é distribuído aqui.</p></div>`;
   }
+  // v1.2: a EVA ENGINE (engine criada pelo Gabriel) e a EVA (assistente de IA dele) — com os vídeos de making-of dele
+  showEva() {
+    this.pathEl.textContent = 'NÃO SE MEXA! › EVA ENGINE';
+    const V = [
+      ['criatura-na-eva-engine', 'A criatura', 'Da ideia às regras, silhueta de 3 metros, esqueleto osso por osso, volumes esculpidos, rig e IK, keyframes e testes dentro do jogo.'],
+      ['bonecos-na-eva-engine', 'Os bonecos de madeira', 'Frente e lado, juntas, madeira, esqueleto, andar, correr, pés no chão e as cores dos acessórios — da versão 1 à versão 7.'],
+      ['animacoes-na-eva-engine', 'As animações', 'Os 61 ossos da criatura animados quadro a quadro: engasgos, vértebra por vértebra, a lanterna e as cenas finais.'],
+    ];
+    this.body.innerHTML = `<div class="fx-card fx-auth"><h3>EVA ENGINE</h3>
+      <p><b>NÃO SE MEXA!</b> foi desenvolvido na <b>EVA ENGINE</b>, engine criada por <b>Gabriel (Bandock)</b> — editor com modelagem, escultura, rig, animação, materiais, código e teste dentro do jogo, tudo no mesmo lugar.</p>
+      <p>Integrada à engine está a <b>EVA (Entidade Virtual Adaptativa)</b>, assistente pessoal de inteligência artificial que o Gabriel desenvolve desde o início da faculdade de Inteligência Artificial. A EVA auxiliou na programação e na criação de modelos; a direção, as decisões e o jogo são do Gabriel.</p>
+      <p class="fx-muted">Bastidores gravados pelo Gabriel durante o desenvolvimento:</p></div>
+      <div class="fx-vids">${V.map(([f, t, d]) => `<figure class="fx-vid"><video src="eva-engine/${f}.mp4" poster="eva-engine/${f}.jpg" controls playsinline preload="none"></video><figcaption><b>${esc(t)}</b><br><span class="fx-muted">${esc(d)}</span></figcaption></figure>`).join('')}</div>`;
+  }
+  stopVideos() { if (this.body) this.body.querySelectorAll('video').forEach(v => { try { v.pause(); } catch { } }); }
   showLicenses() {
     this.pathEl.textContent = 'NÃO SE MEXA! › Licenças de terceiros';
     const c = this.credits;

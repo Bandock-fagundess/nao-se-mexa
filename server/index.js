@@ -11,7 +11,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.resolve(__dirname, '..', 'dist');
 // v2: pasta pública da EVA ENGINE, servida em /eva/ (fica no repositório; o build do Render não precisa mudar)
 const PUBLIC_EVA = path.resolve(__dirname, '..', 'public-eva');
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json', '.bin': 'application/octet-stream', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json', '.bin': 'application/octet-stream', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8' };
 
 // /eva/... → arquivos de public-eva/ (pasta → index.html; arquivo inexistente → 404, sem cair no jogo)
 function serveEva(url, res) {
@@ -48,6 +48,15 @@ export function createGameServer({ port = 0, host, dist = DIST, tickMs = 50, hea
         const headers = { 'Content-Type': MIME[ext] || 'application/octet-stream' };
         if (file.includes(path.sep + 'assets' + path.sep)) headers['Cache-Control'] = 'public, max-age=31536000, immutable';
         else headers['Cache-Control'] = 'no-cache';
+        // v1.2: vídeos da EVA ENGINE — suporte a Range (o navegador busca pedaços do .mp4 ao avançar o vídeo)
+        const rg = req.headers.range && /^bytes=(\d*)-(\d*)$/.exec(req.headers.range);
+        if (rg && ext === '.mp4') {
+          const size = data.length, a = rg[1] ? +rg[1] : 0, b = rg[2] ? Math.min(+rg[2], size - 1) : size - 1;
+          if (a >= size || a > b) { res.writeHead(416, { 'Content-Range': 'bytes */' + size }); return res.end(); }
+          res.writeHead(206, { ...headers, 'Accept-Ranges': 'bytes', 'Content-Range': `bytes ${a}-${b}/${size}`, 'Content-Length': b - a + 1 });
+          return res.end(data.subarray(a, b + 1));
+        }
+        if (ext === '.mp4') headers['Accept-Ranges'] = 'bytes';
         res.writeHead(200, headers); res.end(data);
       });
     });

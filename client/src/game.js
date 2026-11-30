@@ -247,6 +247,9 @@ export class Game {
   }
   onEnd(m) {
     this.ended = true;
+    // v1.2: o 'end' pode chegar antes do evento 'escaped' (mesmo tique): se eu escapei, a cena da fuga roda primeiro
+    const meEsc = m.result === 'win' && m.stats && m.stats.players.some(x => x.id === this.myId && x.escaped);
+    if (meEsc && !this.escapeCine && !this.escapeShown) { this.p.escaped = true; this.startEscapeCinematic(); }
     const st = this.app.stats;
     const me = m.stats.players.find(x => x.id === this.myId);
     if (m.result === 'win') { st.wins = (st.wins || 0) + 1; st.phases = st.phases || {}; st.phases[this.phase] = (st.phases[this.phase] || 0) + 1; }
@@ -254,6 +257,7 @@ export class Game {
     this.app.saveStats();
     // v6: deixa a cena da morte (agarrão + queda) terminar antes do placar
     const left = this.escapeCine ? 7000 - (performance.now() - this.escapeCine.t0) /* v1.2: deixa a cena da fuga terminar */ : this.deathT ? (this.deathGrab ? 3200 : 1500) - (performance.now() - this.deathT) : 0;
+    if (this.escapeCine && !this.escapeCine.done) { this.pendingEnd = m; return; } // mostra o placar quando a cena da fuga acabar
     if (left > 0) setTimeout(() => this.app.ui.showEnd(m, this), left); else this.app.ui.showEnd(m, this);
     this.audio.play(m.result === 'win' ? 'win' : 'stinger', null, { volume: 0.7 });
   }
@@ -365,6 +369,7 @@ export class Game {
     for (let L = 0; L < 4; L++) this.view.levels[L].visible = Math.abs(L - camLevel) <= 1;
     const fogD = (LIGHTING.fog.density[camLevel] ?? LIGHTING.fog.density[1]) * (p.fl && active ? (LIGHTING.flashlight.fogMul ?? 1) : 1); // v9b: névoa escura densa (config); v1.1: mais rala com a lanterna
     R.scene.fog.density += (fogD - R.scene.fog.density) * Math.min(1, dt * 2);
+    if (this.escapeCine) R.scene.fog.density = 0.035; // v1.2: cena da fuga do lado de fora — menos névoa
     // ----- luzes -----
     this.pool.update(dt, this.t, cam.position, camLevel, this.view.lamps);
     for (const lp of this.view.flickerMeshes) { const f = flicker(lp, this.t); if (lp.bulb) lp.bulb.material.emissiveIntensity = 1.6 * f; if (lp.bulbs) lp.bulbs[0].material.emissiveIntensity = 1.6 * f; }
@@ -923,21 +928,29 @@ export class Game {
   // Só para quem fugiu: câmera do lado de fora da casa, o SEU boneco sai pela porta principal andando para a noite,
   // a imagem vai escurecendo e só então aparece a tela de fim. Os outros jogadores continuam jogando normalmente.
   startEscapeCinematic() {
+    if (this.escapeCine || this.escapeShown) return;
     const e = this.map.exit;
     const doll = buildTeammate(this.app.M, 0, this.app.look || null);
     if (doll.fl) doll.fl.visible = true;
     doll.root.position.set(e.x, LEVELS[1].y, 0.9); doll.root.rotation.y = Math.PI; // olhando para fora (-Z)
     this.R.scene.add(doll.root);
+    // luz quente vazando da porta aberta (o boneco sai em silhueta) + um luar fraco do lado de fora
+    const lights = new THREE.Group();
+    const door = new THREE.PointLight(0xffb070, 30, 10, 1.6); door.position.set(e.x, LEVELS[1].y + 1.9, 1.6); lights.add(door);
+    const moon = new THREE.DirectionalLight(0x8090c0, 1.3); moon.position.set(e.x + 6, 9, -10); moon.target.position.set(e.x, 0, -2); lights.add(moon, moon.target);
+    const fill = new THREE.PointLight(0x9aa8d0, 10, 8, 1.5); fill.position.set(e.x + 2.2, 1.8, -4.4); lights.add(fill);
+    this.R.scene.add(lights);
     let fade = document.getElementById('escapeFade');
     if (!fade) { fade = document.createElement('div'); fade.id = 'escapeFade'; fade.style.cssText = 'position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:44;transition:none'; document.body.appendChild(fade); }
     fade.style.opacity = '0'; fade.style.display = 'block';
-    this.escapeCine = { t0: performance.now(), doll, fade, done: false, x: e.x };
+    this.escapeShown = true; document.body.classList.add('escaping');
+    this.escapeCine = { t0: performance.now(), doll, fade, done: false, x: e.x, lights };
     this.hand.root.visible = false;
     try { this.app.input.unlock(); } catch { }
     try { this.audio.play('door_heavy', null, { volume: 0.5 }); } catch { }
   }
   escapeCinematic(cam, dt) {
-    const c = this.escapeCine, k = (performance.now() - c.t0) / 1000;
+    const c = this.escapeCine, k = window.__cineHold ?? (performance.now() - c.t0) / 1000; // __cineHold: só para capturas de teste
     const d = c.doll, x = c.x;
     const walk = Math.min(1, k / 5.2);
     const z = 0.9 - walk * 8.5; // anda da soleira para fora, pela escuridão
@@ -952,8 +965,9 @@ export class Game {
     if (!c.done && k > 6.4) {
       c.done = true;
       this.audio.play('win', null, { volume: 0.5 });
-      this.app.ui.showEscaped();
-      setTimeout(() => { this.R.scene.remove(d.root); c.fade.style.display = 'none'; this.escapeCine = null; }, 400);
+      if (this.pendingEnd) { const pe = this.pendingEnd; this.pendingEnd = null; setTimeout(() => this.app.ui.showEnd(pe, this), 500); }
+      else if (!this.ended) this.app.ui.showEscaped();
+      setTimeout(() => { document.body.classList.remove('escaping'); this.R.scene.remove(d.root); this.R.scene.remove(c.lights); c.fade.style.display = 'none'; this.escapeCine = null; }, 400);
     }
   }
   // ---------------- áudio ----------------
