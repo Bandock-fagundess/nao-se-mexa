@@ -7,7 +7,7 @@ const cache = path.resolve(here, '..', '.puppeteer-cache');
 if (!process.env.PUPPETEER_CACHE_DIR && fs.existsSync(cache)) process.env.PUPPETEER_CACHE_DIR = cache;
 const { default: puppeteer } = await import('puppeteer');
 export async function launch() {
-  return puppeteer.launch({ headless: 'shell', protocolTimeout: 600000, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
+  return puppeteer.launch({ headless: 'shell', ...(process.env.CHROME_BIN ? { executablePath: process.env.CHROME_BIN } : {}), protocolTimeout: 600000, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--autoplay-policy=no-user-gesture-required', '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--disable-backgrounding-occluded-windows'] });
 }
 export const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 export async function newPage(browser, url, log = console.log, w = 1280, h = 720) {

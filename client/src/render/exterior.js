@@ -163,6 +163,30 @@ function skyMaterial() {
   });
 }
 
+// grama: quadrado de lado 2·half centrado em (cx, cz), menos as células do térreo que não são VOID (a casa).
+// UV em metros (o repeat do material faz a escala); face para cima.
+function groundGeometry(L1, cx, cz, half, hx0, hx1, hz0, hz1, x0, x1, z0, z1) {
+  const p = [], uv = [], idx = [], Y = -0.03;
+  const rect = (ax, az, bx, bz) => { if (bx - ax < 1e-6 || bz - az < 1e-6) return; const o = p.length / 3;
+    p.push(ax, Y, az, ax, Y, bz, bx, Y, bz, bx, Y, az); uv.push(ax, -az, ax, -bz, bx, -bz, bx, -az); idx.push(o, o + 1, o + 2, o, o + 2, o + 3); };
+  const ox0 = cx - half, ox1 = cx + half, oz0 = cz - half, oz1 = cz + half;
+  rect(ox0, oz0, ox1, hz0); rect(ox0, hz1, ox1, oz1); rect(ox0, hz0, hx0, hz1); rect(hx1, hz0, ox1, hz1);
+  for (let z = z0; z <= z1; z++) { // dentro da caixa da casa: só as células vazias (recortes da planta), em tiras por linha
+    let run = -1;
+    for (let x = x0; x <= x1 + 1; x++) {
+      const empty = x <= x1 && L1.grid[z * W + x] === T.VOID;
+      if (empty && run < 0) run = x;
+      if (!empty && run >= 0) { rect(run * CELL, z * CELL, x * CELL, (z + 1) * CELL); run = -1; }
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(new Array(p.length / 3).fill(0).flatMap(() => [0, 1, 0]), 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx); geo.computeBoundingSphere();
+  return geo;
+}
+
 // ------------------------------------------------------------------ montagem
 export function buildExterior(map) {
   const g = new THREE.Group(); g.name = 'exterior';
@@ -181,8 +205,11 @@ export function buildExterior(map) {
   // céu
   const sky = new THREE.Mesh(new THREE.SphereGeometry(44, 40, 20), skyMaterial()); sky.renderOrder = -1000; sky.frustumCulled = false; g.add(sky);
   // chão: grama (grande), estrada, caminho de terra
-  const ground = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), new THREE.MeshBasicMaterial({ map: grassTex(), color: 0x2e342a, fog: true }));
-  ground.rotation.x = -Math.PI / 2; ground.position.set(cx, -0.03, cz); if (ground.material.map) ground.material.map.repeat.set(60, 60); g.add(ground);
+  // v1.2.1: a grama NÃO passa por baixo da casa. Antes era um plano inteiro de 160 m em y = -0,03: de dentro do térreo,
+  // olhando para o porão pelo vão da escada, esse plano (sem luz, quase preto) tampava os degraus e as paredes do porão
+  // ("área preta na descida da escada" / "paredes somem"). Agora a grama tem um recorte com a pegada exata do térreo.
+  const ground = new THREE.Mesh(groundGeometry(L1, cx, cz, 80, hx0, hx1, hz0, hz1, x0, x1, z0, z1), new THREE.MeshBasicMaterial({ map: grassTex(), color: 0x2e342a, fog: true }));
+  if (ground.material.map) ground.material.map.repeat.set(60 / 160, 60 / 160); g.add(ground);
   const road = new THREE.Mesh(new THREE.PlaneGeometry(160, ROAD_W), new THREE.MeshBasicMaterial({ map: asphaltTex(), color: 0x6e7076, fog: true, polygonOffset: true, polygonOffsetFactor: -1 }));
   road.rotation.x = -Math.PI / 2; road.position.set(cx, -0.02, ROAD_Z); if (road.material.map) road.material.map.repeat.set(160 / 9, 1); g.add(road);
   const pathLen = hz0 - ROAD_Z - ROAD_W / 2;
