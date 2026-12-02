@@ -14,7 +14,7 @@ SetCompressorDictSize 64
 RequestExecutionLevel user           ; instala no perfil do usuário: sem senha de administrador
 
 !ifndef VERSION
-  !define VERSION "1.2.0"
+  !define VERSION "1.2.1"
 !endif
 !ifndef SIZE_KB
   !define SIZE_KB 400000
