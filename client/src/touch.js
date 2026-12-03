@@ -88,7 +88,7 @@ export function buzz(cfg, ms = 12) {
   if (!cfg || !cfg.vibrate) return;
   try {
     const H = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
-    if (H && H.impact) { H.impact({ style: ms > 30 ? 'HEAVY' : 'LIGHT' }).catch(() => { }); return; }
+    if (H && H.impact) { H.impact({ style: ms > 30 ? 'HEAVY' : 'LIGHT' }).catch(() => { try { navigator.vibrate && navigator.vibrate(ms); } catch { } }); return; }
     if (navigator.vibrate) navigator.vibrate(ms);
   } catch { }
 }

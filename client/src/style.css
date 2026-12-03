@@ -599,7 +599,7 @@ body.touch #end .row, body.touch #pause .panel { display: flex; flex-wrap: wrap;
 }
 /* editor: barra compacta e fundo opaco */
 #touchEditor { background: radial-gradient(ellipse at 50% 50%, #1e0e0a, #020202 75%); }
-#touchEditor .te-bar { width: min(660px, 78vw); padding: 4px 8px; }
+#touchEditor .te-bar { width: min(600px, 64vw); padding: 4px 8px; }
 #touchEditor .te-head { display: flex; justify-content: center; gap: 10px; align-items: baseline; flex-wrap: wrap; }
 #touchEditor .te-sel { display: inline; }
 #touchEditor .te-btns { flex-wrap: nowrap; }

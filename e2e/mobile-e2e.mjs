@@ -35,7 +35,7 @@ async function pcPage(url) {
 // toques
 const T = (pg, type, pts) => pg.cdp.send('Input.dispatchTouchEvent', { type, touchPoints: pts.map((p, i) => ({ x: p.x, y: p.y, id: p.id ?? i + 1, radiusX: 4, radiusY: 4, force: 1 })) });
 async function tap(pg, x, y, id = 9) { await T(pg, 'touchStart', [{ x, y, id }]); await sleep(60); await T(pg, 'touchEnd', []); await sleep(120); }
-async function center(pg, sel) { return pg.$eval(sel, (e) => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; }); }
+async function center(pg, sel) { return pg.$eval(sel, (e) => { if (!e.closest('#touchUI') && !e.closest('#touchEditor')) e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; }); }
 const click = (pg, sel) => pg.$eval(sel, (e) => e.click());
 // mede o menor botão visível (alvo de toque)
 const minTarget = (pg, scope) => pg.evaluate((scope) => {
