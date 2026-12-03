@@ -10,6 +10,9 @@ import { LoadingScreen, nextPaint } from './loading.js';
 import { WakeScene } from './wakeup.js';
 import { Blackout } from './blackout.js';
 import { FilesOverlay } from './files.js';
+import { initMobile, touchText, goFullscreenLandscape, playAppSplash, DEVICE_KIND, IS_TOUCH } from './mobile.js';
+import { detectDevice, PRESET_NAMES } from './render/quality.js';
+import { buzz, loadTouch } from './touch.js';
 import { generateMansion, validateMap } from '../../shared/mapgen.js';
 import { PHASES, W, D, T, CELL, GEN_VERSION } from '../../shared/config.js';
 import { LOOK_COLORS, ACCESSORY_NAMES, sanitizeLook, defaultLook, lookHex } from '../../shared/look.js';
@@ -18,13 +21,14 @@ const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
 const params = new URLSearchParams(location.search);
 // v1.1: build "itch.io" (VITE_STANDALONE=1) ou página fora do servidor do jogo → servidor online, caminhos relativos, ?testar=1
-import { STANDALONE, ONLINE_SITE as ONLINE_SITE_URL, ONLINE_WS, DOWNLOAD_WIN } from './serverUrl.js';
+import { STANDALONE, ONLINE_SITE as ONLINE_SITE_URL, ONLINE_WS, DOWNLOAD_WIN, DOWNLOAD_ANDROID } from './serverUrl.js';
 const isTest = location.pathname.startsWith('/testar') || new URLSearchParams(location.search).has('testar');
 const testUrl = () => STANDALONE ? '?testar=1' : '/testar';
 
 // ---------------- configurações e estatísticas ----------------
 // v4: dynRes (resolução dinâmica), fpsTarget (0 = sem limite), maxRes ('1080'|'1440'|'2160'|'native'), sharpness 0..1, showFps (painel F3)
-const DEFAULTS = { quality: 'medium', resScale: 1, dynRes: true, fpsTarget: 60, maxRes: 'native', sharpness: 0.5, showFps: false, master: 0.8, sfx: 0.9, ambient: 0.7, music: 0.6, sensitivity: 1, fov: 72, invertY: false };
+// v1.3: quality 'auto' (padrão) + ajustes individuais: pxRatio, viewDist, shadows, lightQ, post ('auto' = pela predefinição)
+const DEFAULTS = { quality: 'auto', pxRatio: 'auto', viewDist: 'auto', shadows: 'auto', lightQ: 'auto', post: 'auto', resScale: 1, dynRes: true, fpsTarget: 60, maxRes: 'native', sharpness: 0.5, showFps: false, master: 0.8, sfx: 0.9, ambient: 0.7, music: 0.6, sensitivity: 1, fov: 72, invertY: false };
 function load(k, d) { try { return { ...d, ...JSON.parse(localStorage.getItem(k) || '{}') }; } catch { return { ...d }; } }
 const app = {
   settings: load('nsm_settings', DEFAULTS),
@@ -32,7 +36,7 @@ const app = {
   net: new Net(), audio: new AudioEngine(), input: null, renderer: null, M: null, game: null, myId: null, room: null,
   phase: 1, diagOn: true, playing: false,
 };
-if (params.get('quality') && QUALITY[params.get('quality')]) app.settings.quality = params.get('quality');
+if (params.get('quality') && (QUALITY[params.get('quality')] || params.get('quality') === 'auto')) app.settings.quality = params.get('quality');
 // v4: parâmetros de teste/captura (não são salvos): ?res=0.67 (escala fixa) ?dynres=0|1 ?sharp=0..1 ?maxres=1080
 const urlOver = {};
 if (params.has('res')) { urlOver.resScale = +params.get('res'); urlOver.dynRes = false; }
@@ -170,7 +174,11 @@ segInit('#tPhase', (p) => app.phase = p);
 // ---------------- v9b-pc: app de PC (window.desktop vem do preload do Electron; no site não existe) ----------------
 const desk = window.desktop && window.desktop.isDesktop ? window.desktop : null;
 // v1.1: botão "Baixar para PC (Windows)" só na versão web (no app de PC não aparece)
-if (!desk) { const dl = $('#btnDownload'); if (dl) { dl.href = DOWNLOAD_WIN; dl.classList.remove('hidden'); } }
+if (!desk && !(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform())) { // v1.3: nem no app Android
+  const dl = $('#btnDownload'), ua = navigator.userAgent;
+  if (dl && /Android/i.test(ua)) { dl.href = DOWNLOAD_ANDROID; dl.querySelector('span').textContent = '⬇ Baixar app Android'; dl.classList.remove('hidden'); } // celular Android: o APK
+  else if (dl && !/iPhone|iPad|iPod/i.test(ua) && !(/Macintosh/.test(ua) && navigator.maxTouchPoints > 1)) { dl.href = DOWNLOAD_WIN; dl.classList.remove('hidden'); } // iPhone/iPad: sem download (joga no navegador)
+}
 const ONLINE_ADDR = ONLINE_WS; // v1.1: definido em client/src/serverUrl.js
 const ONLINE_SITE = ONLINE_SITE_URL;
 app.desk = { kind: 'local', ip: '', lan: null };
@@ -242,13 +250,13 @@ async function ensureNet(forSolo) {
   catch { setErr(desk && !forSolo && (app.desk.kind === 'online' || app.desk.kind === 'ip') ? 'Não foi possível conectar a esse servidor.' : 'Não foi possível conectar ao servidor.'); return false; }
 }
 function setErr(msg) { const el = app.screen === 'lobby' ? $('#lobbyErr') : app.screen === 'testar' ? $('#tErr') : $('#modeErr'); if (el) el.textContent = msg; else toast(msg, 'warn'); }
-$('#btnSolo').addEventListener('click', async () => { app.audio.init(); if (await ensureNet(true)) { app.testMode = false; app.phase = 1; app.net.send({ t: 'solo', name: myName(), ...lookMsg() }); show('loading'); } });
-$('#btnCreate').addEventListener('click', async () => { app.audio.init(); if (await ensureNet()) { app.testMode = false; app.phase = 1; app.net.send({ t: 'create', name: myName(), ...lookMsg() }); } });
-$('#btnJoin').addEventListener('click', async () => { app.audio.init(); const c = $('#joinCode').value.trim().toUpperCase(); if (c.length < 5) return setErr('Digite o código de 5 letras.'); if (await ensureNet()) { app.testMode = false; app.net.send({ t: 'join', code: c, name: myName(), ...lookMsg() }); } });
+$('#btnSolo').addEventListener('click', async () => { app.audio.init(); if (await ensureNet(true)) { app.testMode = false; app.phase = 1; app.net.send({ t: 'solo', name: myName(), ...lookMsg(), dev: DEVICE_KIND }); show('loading'); } });
+$('#btnCreate').addEventListener('click', async () => { app.audio.init(); if (await ensureNet()) { app.testMode = false; app.phase = 1; app.net.send({ t: 'create', name: myName(), ...lookMsg(), dev: DEVICE_KIND }); } });
+$('#btnJoin').addEventListener('click', async () => { app.audio.init(); const c = $('#joinCode').value.trim().toUpperCase(); if (c.length < 5) return setErr('Digite o código de 5 letras.'); if (await ensureNet()) { app.testMode = false; app.net.send({ t: 'join', code: c, name: myName(), ...lookMsg(), dev: DEVICE_KIND }); } });
 // ---------------- TESTAR JOGO ----------------
-$('#tSolo').addEventListener('click', async () => { app.audio.init(); if (await ensureNet(true)) { app.testMode = true; app.diagOn = $('#tDiag').checked; app.net.send({ t: 'solo', name: myName(), ...lookMsg(), phase: app.phase, test: true, seed: $('#tSeed').value.trim() || undefined }); show('loading'); } });
-$('#tCreate').addEventListener('click', async () => { app.audio.init(); if (await ensureNet()) { app.testMode = true; app.diagOn = $('#tDiag').checked; app.net.send({ t: 'create', name: myName(), ...lookMsg(), phase: app.phase, test: true, seed: $('#tSeed').value.trim() || undefined }); } });
-$('#tJoin').addEventListener('click', async () => { app.audio.init(); const c = $('#tCode').value.trim().toUpperCase(); if (await ensureNet()) { app.testMode = true; app.diagOn = $('#tDiag').checked; app.net.send({ t: 'join', code: c, name: myName(), ...lookMsg() }); } });
+$('#tSolo').addEventListener('click', async () => { app.audio.init(); if (await ensureNet(true)) { app.testMode = true; app.diagOn = $('#tDiag').checked; app.net.send({ t: 'solo', name: myName(), ...lookMsg(), dev: DEVICE_KIND, phase: app.phase, test: true, seed: $('#tSeed').value.trim() || undefined }); show('loading'); } });
+$('#tCreate').addEventListener('click', async () => { app.audio.init(); if (await ensureNet()) { app.testMode = true; app.diagOn = $('#tDiag').checked; app.net.send({ t: 'create', name: myName(), ...lookMsg(), dev: DEVICE_KIND, phase: app.phase, test: true, seed: $('#tSeed').value.trim() || undefined }); } });
+$('#tJoin').addEventListener('click', async () => { app.audio.init(); const c = $('#tCode').value.trim().toUpperCase(); if (await ensureNet()) { app.testMode = true; app.diagOn = $('#tDiag').checked; app.net.send({ t: 'join', code: c, name: myName(), ...lookMsg(), dev: DEVICE_KIND }); } });
 $('#tPlaySeed').addEventListener('click', async () => { app.audio.init(); if (!$('#tSeed').value.trim()) $('#tSeed').value = Math.random().toString(36).slice(2, 10); if (await ensureNet(true)) { app.testMode = true; app.diagOn = $('#tDiag').checked; app.net.send({ t: 'solo', name: myName(), ...lookMsg(), phase: app.phase, test: true, seed: $('#tSeed').value.trim() }); show('loading'); } });
 $('#tGen').addEventListener('click', () => {
   const seed = $('#tSeed').value.trim() || Math.random().toString(36).slice(2, 10);
@@ -304,7 +312,7 @@ function renderLobby() {
   $('#lobbyCode').textContent = r.code;
   $('#lobbyCount').textContent = `(${r.players.length}/${r.max})`;
   const isHost = r.hostId === app.myId;
-  $('#lobbyPlayers').innerHTML = r.players.map(p => `<li><span>${p.look ? `<i class="look-dot" style="background:${lookHex(p.look.col)}"></i>` : ''}${esc(p.name)}${p.id === app.myId ? ' (você)' : ''}${p.isHost ? '<span class="tag">anfitrião</span>' : ''}${p.look ? `<span class="look-acc">${ACCESSORY_NAMES[p.look.acc] || ''}</span>` : ''}</span><span>${p.connected ? '' : '<span class="tag off">desconectado</span>'}${p.isHost ? '<span class="tag ok">pronto</span>' : p.ready ? '<span class="tag ok">pronto</span>' : '<span class="tag wait">aguardando</span>'}</span></li>`).join('');
+  $('#lobbyPlayers').innerHTML = r.players.map(p => `<li><span>${devIcon(p.dev)}${p.look ? `<i class="look-dot" style="background:${lookHex(p.look.col)}"></i>` : ''}${esc(p.name)}${p.id === app.myId ? ' (você)' : ''}${p.isHost ? '<span class="tag">anfitrião</span>' : ''}${p.look ? `<span class="look-acc">${ACCESSORY_NAMES[p.look.acc] || ''}</span>` : ''}</span><span>${p.connected ? '' : '<span class="tag off">desconectado</span>'}${p.isHost ? '<span class="tag ok">pronto</span>' : p.ready ? '<span class="tag ok">pronto</span>' : '<span class="tag wait">aguardando</span>'}</span></li>`).join('');
   { const ph = PHASES[r.phase] || PHASES[1]; $('#lobbyPhaseInfo').textContent = `Próxima partida: ${ph.wake[0].replace(/\.$/, '')}${r.test ? ' (aba de testes)' : ''}`; }
   const notReady = r.players.filter(p => !p.isHost && p.connected && !p.ready);
   $('#btnStart').style.display = isHost ? '' : 'none';
@@ -315,19 +323,26 @@ function renderLobby() {
   $('#lobbyHint').textContent = isHost ? (notReady.length ? `Aguardando: ${notReady.map(p => p.name).join(', ')}` : r.players.length === 1 ? 'Você pode iniciar sozinho ou esperar amigos (envie o código).' : 'Todos prontos — inicie quando quiser.') : 'Aguardando o anfitrião iniciar a partida.';
   $('#lobbyConn').textContent = app.net.state === 'open' ? '● conectado' : '● sem conexão'; $('#lobbyConn').className = 'conn ' + (app.net.state === 'open' ? 'ok' : 'bad');
 }
+// v1.3: ícone de PC / celular ao lado do nome (campo opcional 'dev' do servidor; servidor antigo = sem ícone)
+const DEV_SVG = { pc: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="1"/><path d="M8 20h8M12 16v4"/></svg>', mobile: '<svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg>' };
+function devIcon(d) { return DEV_SVG[d] ? `<i class="dev-ico dev-${d}" title="${d === 'pc' ? 'Jogando no PC' : 'Jogando no celular'}">${DEV_SVG[d]}</i>` : ''; }
 const esc = (s) => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // ---------------- configurações ----------------
 function fillSettings() {
   const s = app.settings;
   $('#setQuality').value = s.quality; $('#setRes').value = s.resScale; $('#setMaster').value = s.master; $('#setSfx').value = s.sfx; $('#setAmb').value = s.ambient; $('#setMusic').value = s.music ?? 0.6; $('#setSens').value = s.sensitivity; $('#setFov').value = s.fov; $('#setInvert').checked = !!s.invertY;
+  $('#setPxRatio').value = s.pxRatio || 'auto'; $('#setViewDist').value = s.viewDist || 'auto'; $('#setShadows').value = s.shadows || 'auto'; $('#setLightQ').value = s.lightQ || 'auto'; $('#setPost').value = s.post || 'auto';
   $('#setDyn').checked = !!s.dynRes; $('#setFps').value = String(s.fpsTarget ?? 60); $('#setMaxRes').value = s.maxRes || 'native'; $('#setSharp').value = s.sharpness ?? 0.5; $('#setShowFps').checked = !!s.showFps;
   labels();
 }
-function labels() { const s = app.settings; $('#vRes').textContent = Math.round(s.resScale * 100) + '%'; $('#vMaster').textContent = Math.round(s.master * 100) + '%'; $('#vSfx').textContent = Math.round(s.sfx * 100) + '%'; $('#vAmb').textContent = Math.round(s.ambient * 100) + '%'; $('#vMusic').textContent = Math.round((s.music ?? 0.6) * 100) + '%'; $('#vSens').textContent = (+s.sensitivity).toFixed(2) + '×'; $('#vFov').textContent = s.fov + '°'; $('#vSharp').textContent = Math.round((s.sharpness ?? 0.5) * 100) + '%'; $('#vRes').textContent = s.dynRes ? 'automática' : Math.round(s.resScale * 100) + '%'; $('#setRes').disabled = !!s.dynRes; }
+function labels() { const s = app.settings; $('#vRes').textContent = Math.round(s.resScale * 100) + '%'; $('#vMaster').textContent = Math.round(s.master * 100) + '%'; $('#vSfx').textContent = Math.round(s.sfx * 100) + '%'; $('#vAmb').textContent = Math.round(s.ambient * 100) + '%'; $('#vMusic').textContent = Math.round((s.music ?? 0.6) * 100) + '%'; $('#vSens').textContent = (+s.sensitivity).toFixed(2) + '×'; $('#vFov').textContent = s.fov + '°'; $('#vSharp').textContent = Math.round((s.sharpness ?? 0.5) * 100) + '%'; $('#vRes').textContent = s.dynRes ? 'automática' : Math.round(s.resScale * 100) + '%'; $('#setRes').disabled = !!s.dynRes; autoInfo(); }
+// v1.3: o que o Automático escolheu neste aparelho
+function autoInfo() { const el = $('#setAutoInfo'); if (!el) return; const s = app.settings, d = detectDevice(); const eff = app.renderer ? app.renderer.effective : null; el.textContent = s.quality === 'auto' ? `Automático neste aparelho: ${PRESET_NAMES[(eff && eff.tier) || d.tier]} (${d.mobile ? 'celular/tablet' : 'computador'}). Se o FPS cair, a resolução baixa sozinha; se ainda assim não der, ele desce um nível.` : ''; }
 function applySettings() {
   const s = app.settings;
   const prevQ = s.quality;
   s.quality = $('#setQuality').value; s.resScale = +$('#setRes').value; s.master = +$('#setMaster').value; s.sfx = +$('#setSfx').value; s.ambient = +$('#setAmb').value; s.music = +$('#setMusic').value; s.sensitivity = +$('#setSens').value; s.fov = +$('#setFov').value; s.invertY = $('#setInvert').checked;
+  s.pxRatio = $('#setPxRatio').value; s.viewDist = $('#setViewDist').value; s.shadows = $('#setShadows').value; s.lightQ = $('#setLightQ').value; s.post = $('#setPost').value;
   s.dynRes = $('#setDyn').checked; s.fpsTarget = +$('#setFps').value; s.maxRes = $('#setMaxRes').value; s.sharpness = +$('#setSharp').value; s.showFps = $('#setShowFps').checked;
   // escolher Ultra libera a saída até 4K (o preset sozinho não muda a resolução máxima)
   if (s.quality === 'ultra' && prevQ !== 'ultra' && s.maxRes !== 'native') { s.maxRes = '2160'; $('#setMaxRes').value = '2160'; }
@@ -335,7 +350,7 @@ function applySettings() {
   app.audio.setVolumes({ master: s.master, sfx: s.sfx, ambient: s.ambient, music: s.music });
   if (app.renderer) app.renderer.applySettings(renderSettings());
 }
-for (const id of ['#setDyn', '#setFps', '#setMaxRes', '#setSharp', '#setShowFps', '#setQuality', '#setRes', '#setMaster', '#setSfx', '#setAmb', '#setMusic', '#setSens', '#setFov', '#setInvert']) $(id).addEventListener('input', applySettings);
+for (const id of ['#setPxRatio', '#setViewDist', '#setShadows', '#setLightQ', '#setPost', '#setDyn', '#setFps', '#setMaxRes', '#setSharp', '#setShowFps', '#setQuality', '#setRes', '#setMaster', '#setSfx', '#setAmb', '#setMusic', '#setSens', '#setFov', '#setInvert']) $(id).addEventListener('input', applySettings);
 // v4: painel de FPS / resolução de render (F3 ou Configurações)
 function fpsBox() { $('#fpsBox').classList.toggle('hidden', !app.settings.showFps); }
 window.addEventListener('keydown', (e) => { if (e.code === 'F3') { e.preventDefault(); app.settings.showFps = !app.settings.showFps; app.saveSettings(); fpsBox(); } });
@@ -343,7 +358,7 @@ let fpsAcc = 0;
 function renderFps(dt) {
   fpsAcc += dt; if (fpsAcc < 0.25 || !app.settings.showFps || !app.renderer) return; fpsAcc = 0;
   const st = app.renderer.stats();
-  $('#fpsBox').textContent = `${st.fps.toFixed(0)} FPS · ${st.ms.toFixed(1)} ms\nRender ${st.rw}×${st.rh} (${Math.round(st.scale * 100)}%) → tela ${st.ow}×${st.oh}\n${st.dyn ? 'Resolução dinâmica' : 'Resolução fixa'} · ${st.calls} draw calls · ${(st.tris / 1000).toFixed(0)} mil triângulos`;
+  $('#fpsBox').textContent = `${st.fps.toFixed(0)} FPS · ${st.ms.toFixed(1)} ms · ${PRESET_NAMES[st.tier] || ''}${st.auto ? ' (auto)' : ''}\nRender ${st.rw}×${st.rh} (${Math.round(st.scale * 100)}%) → tela ${st.ow}×${st.oh}\n${st.dyn ? 'Resolução dinâmica' : 'Resolução fixa'} · ${st.calls} draw calls · ${(st.tris / 1000).toFixed(0)} mil triângulos`;
 }
 fpsBox();
 $('#btnTestSound').addEventListener('click', () => { app.audio.init(); app.audio.play('door_rusty', null); setTimeout(() => app.audio.play('cstep', null), 700); });
@@ -357,6 +372,8 @@ function modal(title, text, buttons) {
   });
 }
 app.modal = modal;
+// v1.3: celular/tablet/app (controles de toque, editor, primeira configuração, PWA)
+initMobile(app, { toggleHelp: () => toggleHelp(), applySettings: () => applySettings(), fillSettings: () => fillSettings(), show: (id) => show(id) });
 // v1.1: Créditos → "Arquivos oficiais do jogo" (explorador em tela cheia)
 app.files = new FilesOverlay(app);
 $('#btnOfficialFiles').addEventListener('click', () => app.files.open());
@@ -405,6 +422,8 @@ async function startGame(m) {
   try {
     await L.step(0.12, 'Gerando a mansão (semente ' + m.seed + ')…');
     if (!app.renderer) {
+      // v1.3: three.js 0.187 precisa de WebGL 2 (quase todo celular desde ~2017, iPhone com iOS 15+)
+      if (!detectDevice().webgl2 && !params.has('e2e')) { L.close(); show('menu'); net.leave(); modal('Aparelho sem WebGL 2', 'Este navegador/aparelho não oferece WebGL 2, que o jogo precisa para desenhar a mansão em 3D. Atualize o navegador (Chrome ou Safari recentes) ou o sistema e tente de novo.', [{ id: 'ok', label: 'Entendi', primary: true }]); return; }
       app.renderer = new Renderer($('#stage'), renderSettings());
       await L.step(0.28, 'Preparando o renderizador…');
       app.M = buildMaterials(app.renderer.q.tex);
@@ -438,7 +457,7 @@ async function startGame(m) {
       if (!app.input.locked && !params.has('e2e')) overlay('clickToPlay', true);
       showControlsCard();
     }
-    app.playing = true; updateMusic();
+    app.playing = true; updateMusic(); document.body.classList.add('ingame');
     if (!app.loop) { app.last = performance.now(); app.loop = true; requestAnimationFrame(frame); }
     if (app.game.p.alive === false) { app.game.deathT = performance.now() - 5000; app.game.deathCam = { yaw: 0, pitch: 0 }; }
   } catch (e) { console.error(e); L.close(); toast('Erro ao iniciar: ' + e.message, 'warn'); show('menu'); }
@@ -453,7 +472,8 @@ app.onWakeGo = (g, dur) => {
 // v1.1: cartão de controles — aparece ~14 s no começo da partida; H mostra/esconde
 let ccT = 0;
 function showControlsCard(ms = 14000) { const el = document.getElementById('controlsCard'); if (!el) return; el.classList.remove('hidden'); clearTimeout(ccT); ccT = setTimeout(() => el.classList.add('hidden'), ms); }
-window.addEventListener('keydown', (e) => { if (e.code === 'KeyH' && app.game && app.playing) { const el = document.getElementById('controlsCard'); if (el) { clearTimeout(ccT); el.classList.toggle('hidden'); } } });
+function toggleHelp() { if (!(app.game && app.playing)) return; const el = document.getElementById('controlsCard'); if (el) { clearTimeout(ccT); el.classList.toggle('hidden'); } }
+window.addEventListener('keydown', (e) => { if (e.code === 'KeyH') toggleHelp(); });
 // v1.1: apagão + cartão de fase (sincronizado pelo servidor: 'phase' começa, 'begin' com blackout libera)
 app.blackout = new Blackout(app);
 app.onPhase = (g, e) => { app.blackout.play(e.card, e.blackout || 11); app.music.setTension && app.music.setTension(1, true); };
@@ -470,7 +490,7 @@ function stopGame(keepHud) {
   if (app.wake && app.wake.active) app.wake.finish();
   if (app.blackout && app.blackout.active) app.blackout.finish();
   if (app.game) { app.game.dispose(); app.game = null; }
-  app.playing = false;
+  app.playing = false; document.body.classList.remove('ingame');
   app.music.setTension(0, false);
   if (!keepHud) { $('#hud').classList.add('hidden'); $('#diag').classList.add('hidden'); app.input.enabled = false; app.input.unlock(); }
 }
@@ -507,6 +527,7 @@ function frame(now) {
   const dt = Math.min(0.05, (now - app.last) / 1000); app.last = now;
   if (!app.game) return;
   try { app.game.update(dt); } catch (e) { console.error(e); }
+  if (app.touch) app.touch.update();
   musicTension(dt);
   renderFps(dt);
   if (!app.noRender) app.renderer.render(); // noRender: usado só pelo teste E2E para poupar CPU entre capturas
@@ -514,11 +535,13 @@ function frame(now) {
   if (diagAcc > 0.25 && !$('#diag').classList.contains('hidden')) { diagAcc = 0; renderDiag(); }
 }
 // clique para jogar / pausa
-$('#clickToPlay').addEventListener('click', () => { app.audio.init(); app.input.lock(); overlay('clickToPlay', false); });
+$('#clickToPlay').addEventListener('click', () => { app.audio.init(); goFullscreenLandscape(); app.input.lock(); overlay('clickToPlay', false); });
 $('#stage').addEventListener('click', () => { if (app.game && !app.input.locked && app.game.p.alive && !app.game.ended && $('#pause').classList.contains('hidden')) { app.audio.init(); app.input.lock(); } });
 app.input.on('unlock', () => { if (app.game && app.game.p.alive && !app.game.p.escaped && !app.game.ended) { app.game.paused = true; overlay('pause', true); } });
 document.addEventListener('pointerlockchange', () => { if (app.input.locked && app.game) { app.game.paused = false; overlay('pause', false); overlay('clickToPlay', false); } });
-$('#btnResume').addEventListener('click', () => { overlay('pause', false); if (app.game) app.game.paused = false; app.input.lock(); });
+$('#btnResume').addEventListener('click', () => { overlay('pause', false); if (app.game) app.game.paused = false; goFullscreenLandscape(); app.input.lock(); });
+// v1.3: pausa no celular também leva ao editor dos controles
+{ const b = document.createElement('button'); b.id = 'btnPauseTouch'; b.className = 'touch-only'; b.textContent = 'Editar controles'; $('#btnPauseSettings').after(b); b.addEventListener('click', () => { overlay('pause', false); app.touchEditor.open(() => overlay('pause', true)); }); }
 $('#btnPauseSettings').addEventListener('click', () => { overlay('pause', false); app.fromPause = true; show('settings'); });
 $('#btnQuit').addEventListener('click', () => leaveToMenu());
 app.input.on('key', (code) => {
@@ -542,16 +565,16 @@ $('#btnEndMenu').addEventListener('click', () => leaveToMenu());
 
 // ---------------- UI usada pelo jogo ----------------
 const hudCache = {};
-function setText(id, txt) { if (hudCache[id] !== txt) { hudCache[id] = txt; $(id).innerHTML = txt; } }
+function setText(id, txt) { if (hudCache[id] !== txt) { hudCache[id] = txt; $(id).innerHTML = touchText(txt); } } // v1.3: 'tecla E' → 'botão USAR' no celular
 function toast(text, kind = 'info') {
-  const el = document.createElement('div'); el.className = 'toast ' + kind; el.textContent = text;
+  const el = document.createElement('div'); el.className = 'toast ' + kind; el.textContent = touchText(text);
   $('#toasts').appendChild(el);
   while ($('#toasts').children.length > 4) $('#toasts').firstChild.remove();
   setTimeout(() => el.remove(), 4200);
 }
 app.ui = {
   toast,
-  setPrompt(t) { const el = $('#prompt'); if (hudCache.prompt !== t) { hudCache.prompt = t; el.textContent = t; el.classList.toggle('on', !!t); } },
+  setPrompt(t) { const el = $('#prompt'); if (hudCache.prompt !== t) { hudCache.prompt = t; el.textContent = touchText(t); el.classList.toggle('on', !!t); } },
   updateHud(g) {
     setText('#hPhase', PHASES[g.phase].title);
     const nk = g.myKeys || 0;
@@ -586,7 +609,7 @@ app.ui = {
     $('#crosshair').style.display = g.p.alive && !g.p.escaped ? '' : 'none';
   },
   setSpectator(g, name) { const el = $('#spec'); el.classList.toggle('hidden', !(!g.p.alive || g.p.escaped)); setText('#spec', name ? `ESPECTADOR — observando ${esc(name)} · clique ou Q para alternar` : 'ESPECTADOR — nenhum sobrevivente para observar'); },
-  showDeath() { if (!app.game || app.game.ended) return; app.input.unlock(); $('#deathInfo').textContent = 'A criatura te tocou. Você pode observar os sobreviventes até o fim da partida.'; overlay('death', true); },
+  showDeath() { if (!app.game || app.game.ended) return; buzz(loadTouch(), 60); app.input.unlock(); $('#deathInfo').textContent = 'A criatura te tocou. Você pode observar os sobreviventes até o fim da partida.'; overlay('death', true); },
   showEscaped() { app.input.unlock(); overlay('escaped', true); },
   showEnd(m, g) {
     hideOverlays(); app.input.unlock();
@@ -597,7 +620,7 @@ app.ui = {
     $('#btnAgain').disabled = !isHost; $('#btnNext').disabled = !isHost; $('#btnEndLobby').disabled = !isHost;
     if (g) g.lastResult = m.result;
     $('#btnNext').style.display = s.phase < 3 && m.result === 'win' ? '' : 'none';
-    $('#btnNext').textContent = `Próxima fase — Fase ${Math.min(3, s.phase + 1)}`;
+    $('#btnNext').textContent = `Avançar para a Fase ${Math.min(3, s.phase + 1)}`;
     $('#btnEndLobby').style.display = app.room && app.room.solo ? 'none' : '';
     $('#btnAgain').textContent = m.result === 'win' ? (s.phase >= 3 ? 'Jogar de novo desde a Fase 1' : 'Repetir esta fase') : 'Tentar novamente';
     $('#endHint').textContent = isHost ? 'Uma nova partida gera uma nova mansão e novos esconderijos de chave.' : 'Aguardando o anfitrião escolher…';
@@ -644,7 +667,8 @@ function renderDiag() {
 const firstGesture = () => { app.audio.init(); updateMusic(); $('#menuSound').classList.add('gone'); };
 if (isE2E && !params.has('menu3d')) document.body.classList.add('e2e');
 window.addEventListener('pointerdown', firstGesture, { once: true }); window.addEventListener('keydown', firstGesture, { once: true });
-if (shouldShowIntro(params, isTest)) {
+playAppSplash(app);
+if (shouldShowIntro(params, isTest) && !app.isNative) {
   app.introRunning = true;
   runIntro(app.audio).then(() => { app.introRunning = false; updateMusic(); updateMenuBack(); });
 }

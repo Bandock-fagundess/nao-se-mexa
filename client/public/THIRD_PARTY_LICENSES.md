@@ -1,11 +1,11 @@
 # NÃO SE MEXA! — Licenças de terceiros
 
-Gerado automaticamente por `scripts/gen-manifest.mjs` a partir de `package-lock.json` e `desktop/package-lock.json` em 2026-12-02T13:35:29.199Z.
+Gerado automaticamente por `scripts/gen-manifest.mjs` a partir de `package-lock.json`, `desktop/package-lock.json` e `mobile/package-lock.json` em 2026-12-03T02:57:52.051Z.
 
 ## Autoria
 
 - Criação, direção, conceito, história, personagens, mecânicas e design: Gabriel (Bandock)
-- Desenvolvido na EVA ENGINE, criada por Gabriel (Bandock). Programação e criação de modelos feitas por Gabriel com auxílio de ferramentas de inteligência artificial, entre elas a EVA (Entidade Virtual Adaptativa), assistente pessoal de IA que ele cria desde o início da faculdade de Inteligência Artificial e que está integrada à EVA ENGINE
+- Desenvolvido na EVA ENGINE, criada por Gabriel (Bandock). Programação e criação de modelos feitas com auxílio de ferramentas de inteligência artificial, sob a direção de Gabriel, entre elas a EVA (Entidade Virtual Adaptativa), assistente pessoal de IA que ele cria desde o início da faculdade de Inteligência Artificial e que está integrada à EVA ENGINE
 
 O jogo (navegador e app) não usa fontes, imagens, modelos ou sons de terceiros: modelos, texturas, música e efeitos são gerados por código. Fontes do sistema (Georgia, Arial/Helvetica, monospace). As fontes abaixo aparecem só nas artes do instalador.
 
@@ -18,7 +18,12 @@ O jogo (navegador e app) não usa fontes, imagens, modelos ou sons de terceiros:
 | vite | 5.4.21 | MIT | Evan You | empacotador; pequenos trechos de runtime vão no cliente | https://github.com/vitejs/vite |
 | electron | 45.4.1 | MIT | Electron Community | app de PC (Chromium + Node.js; as licenças do Chromium vão junto em LICENSES.chromium.html) | https://github.com/electron/electron |
 | ws | 8.23.0 | MIT | Einar Otto Stangvik | servidor embutido no app de PC | https://github.com/websockets/ws |
+| @capacitor/core | 8.3.7 | MIT | Ionic Team | app Android: ponte entre o jogo (WebView) e o Android | https://github.com/ionic-team/capacitor |
+| @capacitor/android | 8.3.7 | MIT | Ionic Team | app Android: projeto nativo (WebView, ciclo de vida) | https://github.com/ionic-team/capacitor |
+| @capacitor/haptics | 8.0.2 | MIT | Ionic | app Android: vibração dos botões de toque | https://github.com/ionic-team/capacitor-haptics |
+| @capacitor/splash-screen | 8.0.2 | MIT | Ionic | app Android: tela de abertura nativa | https://github.com/ionic-team/capacitor-plugins |
 | electron-builder | 26.18.0 | MIT | Vladimir Krivosheev | empacota o app de PC | https://github.com/electron-userland/electron-builder |
+| @capacitor/cli | 8.3.7 | MIT | Ionic Team | gera/sincroniza o projeto Android (só no build) | https://github.com/ionic-team/capacitor |
 | NSIS (Nullsoft Scriptable Install System) | 3.x | zlib/libpng (partes bzip2/CPL) | Nullsoft e colaboradores | instalador do Windows (o stub do NSIS vai dentro do NaoSeMexa-Setup.exe) | https://nsis.sourceforge.io/License |
 | Fonte Creepster |  | SIL Open Font License 1.1 | Sideshow | texto das artes do instalador (desktop/build/installer/src/fonts) | https://fonts.google.com/specimen/Creepster |
 | Fonte IM Fell English SC |  | SIL Open Font License 1.1 | Igino Marini | texto das artes do instalador | https://fonts.google.com/specimen/IM+Fell+English+SC |
@@ -3557,6 +3562,114 @@ IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
 CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 ```
 
+### @capacitor/core 8.3.7 (app Android)
+
+```
+MIT License
+
+Copyright (c) 2017-present Drifty Co.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### @capacitor/android 8.3.7 (app Android)
+
+```
+MIT License
+
+Copyright (c) 2017-present Drifty Co.
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+### @capacitor/haptics 8.0.2 (app Android)
+
+```
+Copyright 2020-present Ionic
+https://ionic.io
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
+### @capacitor/splash-screen 8.0.2 (app Android)
+
+```
+Copyright 2020-present Ionic
+https://ionic.io
+
+MIT License
+
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of this software and associated documentation files (the
+"Software"), to deal in the Software without restriction, including
+without limitation the rights to use, copy, modify, merge, publish,
+distribute, sublicense, and/or sell copies of the Software, and to
+permit persons to whom the Software is furnished to do so, subject to
+the following conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION
+OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+```
+
 ### NSIS
 
 O instalador do Windows é feito com o NSIS. Licença zlib/libpng: "This software is provided 'as-is', without any express or implied warranty. In no event will the authors be held liable for any damages arising from the use of this software. Permission is granted to anyone to use this software for any purpose, including commercial applications, and to alter it and redistribute it freely, subject to the following restrictions: 1. The origin of this software must not be misrepresented; you must not claim that you wrote the original software. If you use this software in a product, an acknowledgment in the product documentation would be appreciated but is not required. 2. Altered source versions must be plainly marked as such, and must not be misrepresented as being the original software. 3. This notice may not be removed or altered from any source distribution." Detalhes: https://nsis.sourceforge.io/License
@@ -3916,3 +4029,98 @@ Creepster, IM Fell English SC e Cinzel: SIL Open Font License 1.1 (https://openf
 | yargs | 17.7.3 | MIT | app de PC (build) | https://github.com/yargs/yargs |
 | yargs-parser | 21.1.1 | ISC | app de PC (build) | https://github.com/yargs/yargs-parser |
 | yocto-queue | 0.1.0 | MIT | app de PC (build) | https://github.com/sindresorhus/yocto-queue |
+| @capacitor/android | 8.3.7 | MIT | app Android | https://github.com/ionic-team/capacitor |
+| @capacitor/cli | 8.3.7 | MIT | app Android (build) | https://github.com/ionic-team/capacitor |
+| @capacitor/core | 8.3.7 | MIT | app Android | https://github.com/ionic-team/capacitor |
+| @capacitor/haptics | 8.0.2 | MIT | app Android | https://github.com/ionic-team/capacitor-haptics |
+| @capacitor/splash-screen | 8.0.2 | MIT | app Android | https://github.com/ionic-team/capacitor-plugins |
+| @ionic/cli-framework-output | 2.2.8 | MIT | app Android (build) | https://github.com/ionic-team/ionic-cli |
+| @ionic/utils-array | 2.1.6 | MIT | app Android (build) | https://github.com/ionic-team/ionic-cli |
+| @ionic/utils-fs | 3.1.7 | MIT | app Android (build) | https://github.com/ionic-team/ionic-cli |
+| fs-extra | 9.1.0 | MIT | app Android (build) | https://github.com/jprichardson/node-fs-extra |
+| @ionic/utils-object | 2.1.6 | MIT | app Android (build) | https://github.com/ionic-team/ionic-cli |
+| @ionic/utils-process | 2.1.12 | MIT | app Android (build) | https://github.com/ionic-team/ionic-cli |
+| @ionic/utils-stream | 3.1.7 | MIT | app Android (build) | https://github.com/ionic-team/ionic-cli |
+| @ionic/utils-subprocess | 3.0.1 | MIT | app Android (build) | https://github.com/ionic-team/ionic-cli |
+| @ionic/utils-terminal | 2.3.5 | MIT | app Android (build) | https://github.com/ionic-team/ionic-cli |
+| @isaacs/fs-minipass | 4.0.1 | ISC | app Android (build) | https://github.com/npm/fs-minipass |
+| @isaacs/nonrecursive-glob-match | 1.1.0 | BlueOak-1.0.0 | app Android (build) |  |
+| @types/fs-extra | 8.1.5 | MIT | app Android (build) | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/node | 26.6.11 | MIT | app Android (build) | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @types/slice-ansi | 4.0.0 | MIT | app Android (build) | https://github.com/DefinitelyTyped/DefinitelyTyped |
+| @xmldom/xmldom | 0.9.12 | MIT | app Android (build) | https://github.com/xmldom/xmldom |
+| ansi-regex | 5.0.1 | MIT | app Android (build) | https://github.com/chalk/ansi-regex |
+| ansi-styles | 4.3.0 | MIT | app Android (build) | https://github.com/chalk/ansi-styles |
+| astral-regex | 2.0.0 | MIT | app Android (build) | https://github.com/kevva/astral-regex |
+| at-least-node | 1.0.0 | ISC | app Android (build) | https://github.com/RyanZim/at-least-node |
+| balanced-match | 4.0.4 | MIT | app Android (build) | https://github.com/juliangruber/balanced-match |
+| base64-js | 1.5.1 | MIT | app Android (build) | https://github.com/beatgammit/base64-js |
+| big-integer | 1.6.52 | Unlicense | app Android (build) | git@github.com:peterolson/BigInteger.js |
+| bplist-parser | 0.3.2 | MIT | app Android (build) | https://github.com/nearinfinity/node-bplist-parser |
+| brace-expansion | 5.1.2 | MIT | app Android (build) | https://github.com/juliangruber/brace-expansion |
+| buffer-crc32 | 0.2.13 | MIT | app Android (build) | https://github.com/brianloveswords/buffer-crc32 |
+| chownr | 3.0.0 | BlueOak-1.0.0 | app Android (build) | https://github.com/isaacs/chownr |
+| color-convert | 2.0.1 | MIT | app Android (build) | https://github.com/Qix-/color-convert |
+| color-name | 1.1.4 | MIT | app Android (build) | git@github.com:colorjs/color-name |
+| commander | 12.1.0 | MIT | app Android (build) | https://github.com/tj/commander.js |
+| cross-spawn | 7.1.2 | MIT | app Android (build) | git@github.com:moxystudio/node-cross-spawn |
+| debug | 4.4.3 | MIT | app Android (build) | https://github.com/debug-js/debug |
+| define-lazy-prop | 2.0.0 | MIT | app Android (build) | https://github.com/sindresorhus/define-lazy-prop |
+| elementtree | 0.1.7 | Apache-2.0 | app Android (build) | https://github.com/racker/node-elementtree |
+| emoji-regex | 8.0.0 | MIT | app Android (build) | https://github.com/mathiasbynens/emoji-regex |
+| env-paths | 2.2.1 | MIT | app Android (build) | https://github.com/sindresorhus/env-paths |
+| fd-slicer | 1.1.0 | MIT | app Android (build) | https://github.com/andrewrk/node-fd-slicer |
+| fs-extra | 11.4.1 | MIT | app Android (build) | https://github.com/jprichardson/node-fs-extra |
+| glob | 14.0.7 | BlueOak-1.0.0 | app Android (build) | git@github.com:isaacs/node-glob |
+| graceful-fs | 4.2.12 | BlueOak-1.0.0 | app Android (build) | https://github.com/isaacs/node-graceful-fs |
+| inherits | 2.0.4 | ISC | app Android (build) | https://github.com/isaacs/inherits |
+| ini | 4.1.3 | ISC | app Android (build) | https://github.com/npm/ini |
+| is-docker | 2.2.1 | MIT | app Android (build) | https://github.com/sindresorhus/is-docker |
+| is-fullwidth-code-point | 3.0.0 | MIT | app Android (build) | https://github.com/sindresorhus/is-fullwidth-code-point |
+| is-wsl | 2.2.0 | MIT | app Android (build) | https://github.com/sindresorhus/is-wsl |
+| isexe | 2.0.0 | ISC | app Android (build) | https://github.com/isaacs/isexe |
+| jsonfile | 6.2.1 | MIT | app Android (build) | git@github.com:jprichardson/node-jsonfile |
+| kleur | 4.1.5 | MIT | app Android (build) | https://github.com/lukeed/kleur |
+| lru-cache | 11.5.4 | BlueOak-1.0.0 | app Android (build) | ssh://git@github.com/isaacs/node-lru-cache |
+| minimatch | 11.0.10 | BlueOak-1.0.0 | app Android (build) | ssh://git@github.com/isaacs/minimatch |
+| minipass | 7.1.3 | BlueOak-1.0.0 | app Android (build) | https://github.com/isaacs/minipass |
+| minizlib | 3.1.0 | MIT | app Android (build) | https://github.com/isaacs/minizlib |
+| ms | 2.1.3 | MIT | app Android (build) | https://github.com/vercel/ms |
+| native-run | 2.1.0 | MIT | app Android (build) | https://github.com/ionic-team/native-run |
+| open | 8.4.2 | MIT | app Android (build) | https://github.com/sindresorhus/open |
+| package-json-from-dist | 1.0.1 | BlueOak-1.0.0 | app Android (build) | https://github.com/isaacs/package-json-from-dist |
+| path-key | 3.1.1 | MIT | app Android (build) | https://github.com/sindresorhus/path-key |
+| path-scurry | 3.0.3 | BlueOak-1.0.0 | app Android (build) | https://github.com/isaacs/path-scurry |
+| pend | 1.2.0 | MIT | app Android (build) | https://github.com/andrewrk/node-pend |
+| plist | 3.1.1 | MIT | app Android (build) | https://github.com/TooTallNate/node-plist |
+| prompts | 2.4.2 | MIT | app Android (build) | https://github.com/terkelg/prompts |
+| kleur | 3.0.3 | MIT | app Android (build) | https://github.com/lukeed/kleur |
+| readable-stream | 3.6.2 | MIT | app Android (build) | https://github.com/nodejs/readable-stream |
+| rimraf | 6.1.4 | BlueOak-1.0.0 | app Android (build) | git@github.com:isaacs/rimraf |
+| safe-buffer | 5.2.1 | MIT | app Android (build) | https://github.com/feross/safe-buffer |
+| sax | 1.1.4 | ISC | app Android (build) | https://github.com/isaacs/sax-js |
+| semver | 7.8.6 | ISC | app Android (build) | https://github.com/npm/node-semver |
+| shebang-command | 2.0.0 | MIT | app Android (build) | https://github.com/kevva/shebang-command |
+| shebang-regex | 3.0.0 | MIT | app Android (build) | https://github.com/sindresorhus/shebang-regex |
+| signal-exit | 3.0.7 | ISC | app Android (build) | https://github.com/tapjs/signal-exit |
+| sisteransi | 1.0.5 | MIT | app Android (build) | https://github.com/terkelg/sisteransi |
+| slice-ansi | 4.0.0 | MIT | app Android (build) | https://github.com/chalk/slice-ansi |
+| split2 | 4.2.0 | ISC | app Android (build) | https://github.com/mcollina/split2 |
+| string_decoder | 1.4.0 | MIT | app Android (build) | https://github.com/nodejs/string_decoder |
+| string-width | 4.2.3 | MIT | app Android (build) | https://github.com/sindresorhus/string-width |
+| strip-ansi | 6.0.1 | MIT | app Android (build) | https://github.com/chalk/strip-ansi |
+| tar | 7.5.24 | BlueOak-1.0.0 | app Android (build) | https://github.com/isaacs/node-tar |
+| through2 | 4.0.2 | MIT | app Android (build) | https://github.com/rvagg/through2 |
+| tree-kill | 1.2.2 | MIT | app Android (build) | https://github.com/pkrumins/node-tree-kill |
+| tslib | 2.9.1 | 0BSD | app Android | https://github.com/Microsoft/tslib |
+| undici-types | 8.9.0 | MIT | app Android (build) | https://github.com/nodejs/undici |
+| universalify | 2.0.1 | MIT | app Android (build) | https://github.com/RyanZim/universalify |
+| untildify | 4.0.0 | MIT | app Android (build) | https://github.com/sindresorhus/untildify |
+| util-deprecate | 1.0.2 | MIT | app Android (build) | https://github.com/TooTallNate/util-deprecate |
+| which | 2.0.2 | ISC | app Android (build) | https://github.com/isaacs/node-which |
+| wrap-ansi | 7.0.0 | MIT | app Android (build) | https://github.com/chalk/wrap-ansi |
+| xml2js | 0.6.2 | MIT | app Android (build) | https://github.com/Leonidas-from-XIV/node-xml2js |
+| xmlbuilder | 11.0.1 | MIT | app Android (build) | https://github.com/oozcitak/xmlbuilder-js |
+| xmlbuilder | 15.1.1 | MIT | app Android (build) | https://github.com/oozcitak/xmlbuilder-js |
+| yallist | 5.0.0 | BlueOak-1.0.0 | app Android (build) | https://github.com/isaacs/yallist |
+| yauzl | 2.10.0 | MIT | app Android (build) | https://github.com/thejoshwolfe/yauzl |

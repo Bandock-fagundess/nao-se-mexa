@@ -1,0 +1,100 @@
+# NÃO SE MEXA! — gera o APK assinado do app Android (Capacitor) e anexa ao release como NaoSeMexa-Android.apk.
+# Dispara: tag v* (ex.: v1.3.0) ou manualmente (Actions › Android APK › Run workflow).
+# O keystore NÃO está no repositório: vem dos secrets ANDROID_KEYSTORE_B64 / ANDROID_KEYSTORE_PASSWORD /
+# ANDROID_KEY_ALIAS / ANDROID_KEY_PASSWORD.
+name: Android APK
+
+on:
+  push:
+    tags: ['v*']
+    branches: ['ci-android']
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Tag do release onde anexar o APK (ex.: v1.3.0). Vazio = só gera o artefato.'
+        required: false
+        default: ''
+      server_url:
+        description: 'Servidor online do jogo (vazio = o padrão de client/src/serverUrl.js)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Dependências (jogo)
+        run: npm ci
+
+      - name: Dependências (app Android)
+        working-directory: mobile
+        run: npm ci
+
+      - name: Build do jogo para o app (mobile/www)
+        working-directory: mobile
+        env:
+          VITE_SERVER_URL: ${{ github.event.inputs.server_url }}
+        run: npm run web
+
+      - name: Capacitor sync
+        working-directory: mobile
+        run: npx cap sync android
+
+      - name: Keystore (dos secrets)
+        env:
+          KS_B64: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -z "$KS_B64" ]; then echo "::error::secret ANDROID_KEYSTORE_B64 ausente"; exit 1; fi
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/nsm-release.p12"
+          echo "NSM_KEYSTORE=$RUNNER_TEMP/nsm-release.p12" >> "$GITHUB_ENV"
+
+      - name: Gradle assembleRelease (APK assinado)
+        working-directory: mobile/android
+        env:
+          NSM_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          NSM_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          NSM_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon --stacktrace
+
+      - name: Conferir assinatura e renomear
+        run: |
+          APK=mobile/android/app/build/outputs/apk/release/app-release.apk
+          ls -la mobile/android/app/build/outputs/apk/release/
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --verbose --print-certs "$APK"
+          cp "$APK" NaoSeMexa-Android.apk
+          sha256sum NaoSeMexa-Android.apk | tee NaoSeMexa-Android.apk.sha256
+          rm -f "$NSM_KEYSTORE"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: NaoSeMexa-Android
+          path: |
+            NaoSeMexa-Android.apk
+            NaoSeMexa-Android.apk.sha256
+
+      - name: Anexar ao release
+        if: startsWith(github.ref, 'refs/tags/v') || github.event.inputs.release_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.release_tag || github.ref_name }}
+        run: |
+          gh release view "$TAG" >/dev/null 2>&1 || gh release create "$TAG" --title "NÃO SE MEXA! $TAG" --notes "Versão $TAG"
+          gh release upload "$TAG" NaoSeMexa-Android.apk --clobber

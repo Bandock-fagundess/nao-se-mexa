@@ -2,7 +2,14 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050303" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Não se mexa!" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png" />
   <title>NÃO SE MEXA!</title>
   <meta name="description" content="Jogo 3D multiplayer de terror e sobrevivência no navegador." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000'/%3E%3Ctext x='32' y='46' font-size='40' text-anchor='middle' fill='%23b33'%3E!%3C/text%3E%3C/svg%3E" />
@@ -44,7 +51,7 @@
         </nav>
         <div id="stats" class="stats"></div>
       </div>
-      <div class="menu-corner" id="menuCorner"><b>BETA</b> · v1.2.1</div>
+      <div class="menu-corner" id="menuCorner"><b>BETA</b> · v1.3.0</div>
       <div class="menu-sound" id="menuSound">♪ toque em qualquer lugar para ouvir a música</div>
     </section>
     <!-- ===== SELEÇÃO DE MODO ===== -->
@@ -116,27 +123,50 @@
     <section id="settings" class="screen panel-screen">
       <div class="panel">
         <h2>Configurações</h2>
-        <label class="field">Qualidade gráfica
-          <select id="setQuality"><option value="low">Baixa (sem sombras, sem brilho)</option><option value="medium">Média</option><option value="high">Alta (sombras 2048, oclusão ambiente, SMAA)</option><option value="ultra">Ultra (4K: até 3840×2160, texturas 1024)</option></select>
+        <h3 class="set-h">GRÁFICOS</h3>
+        <label class="field">Predefinição
+          <select id="setQuality"><option value="auto">Automático (detecta o aparelho)</option><option value="low">Baixo (sem sombras, sem brilho — celulares fracos)</option><option value="medium">Médio</option><option value="high">Alto (sombras 2048, oclusão ambiente, SMAA)</option><option value="ultra">Ultra (4K: até 3840×2160, texturas 1024)</option></select>
+        </label>
+        <p class="hint" id="setAutoInfo"></p>
+        <label class="field">Escala de resolução (densidade de pixels)
+          <select id="setPxRatio"><option value="auto">Automática</option><option value="0.75">0,75× (mais leve)</option><option value="1">1×</option><option value="1.5">1,5×</option><option value="2">2×</option><option value="native">Nativa da tela (mais pesada)</option></select>
+        </label>
+        <label class="field">Distância de visão (névoa e desenho)
+          <select id="setViewDist"><option value="auto">Automática</option><option value="near">Curta (mais leve)</option><option value="normal">Normal</option><option value="far">Longa</option></select>
+        </label>
+        <label class="field">Sombras
+          <select id="setShadows"><option value="auto">Pela predefinição</option><option value="off">Desligadas</option><option value="on">Ligadas</option></select>
+        </label>
+        <label class="field">Qualidade das luzes da casa
+          <select id="setLightQ"><option value="auto">Pela predefinição</option><option value="low">Baixa (3 luzes)</option><option value="medium">Média (6 luzes)</option><option value="high">Alta (8 luzes)</option></select>
+        </label>
+        <label class="field">Pós-processamento (brilho, antisserrilhado, oclusão)
+          <select id="setPost"><option value="auto">Pela predefinição</option><option value="off">Desligado</option><option value="on">Ligado</option></select>
+        </label>
+        <label class="field">Limite de FPS
+          <select id="setFps"><option value="30">30 (economiza bateria)</option><option value="60">60</option><option value="120">120</option><option value="0">Sem limite</option></select>
         </label>
         <label class="check"><input type="checkbox" id="setDyn" /> Resolução dinâmica (ajusta sozinha para manter o FPS, com upscale + nitidez)</label>
-        <label class="field">FPS alvo
-          <select id="setFps"><option value="30">30</option><option value="60">60</option><option value="120">120</option><option value="0">Sem limite</option></select>
-        </label>
         <label class="field">Resolução máxima
           <select id="setMaxRes"><option value="1080">1080p (Full HD)</option><option value="1440">1440p (2K)</option><option value="2160">4K (2160p)</option><option value="native">Nativa do monitor</option></select>
         </label>
         <label class="field">Escala de renderização (com a dinâmica desligada) <span id="vRes"></span><input type="range" id="setRes" min="0.5" max="1" step="0.05" /></label>
         <label class="field">Nitidez <span id="vSharp"></span><input type="range" id="setSharp" min="0" max="1" step="0.05" /></label>
         <label class="check"><input type="checkbox" id="setShowFps" /> Mostrar FPS e resolução (F3)</label>
+        <h3 class="set-h">ÁUDIO</h3>
         <label class="field">Volume geral <span id="vMaster"></span><input type="range" id="setMaster" min="0" max="1" step="0.05" /></label>
         <label class="field">Efeitos sonoros <span id="vSfx"></span><input type="range" id="setSfx" min="0" max="1" step="0.05" /></label>
         <label class="field">Ambiente <span id="vAmb"></span><input type="range" id="setAmb" min="0" max="1" step="0.05" /></label>
         <label class="field">Música <span id="vMusic"></span><input type="range" id="setMusic" min="0" max="1" step="0.05" /></label>
-        <label class="field">Sensibilidade do mouse <span id="vSens"></span><input type="range" id="setSens" min="0.2" max="3" step="0.05" /></label>
+        <button id="btnTestSound">Testar som</button>
+        <h3 class="set-h">CONTROLES</h3>
+        <div class="touch-only set-touch">
+          <p class="hint">Celular/tablet: joystick à esquerda, olhar arrastando o dedo na tela, botões à direita.</p>
+          <button id="btnEditTouch" class="primary">Editar controles de toque</button>
+        </div>
+        <label class="field mouse-only">Sensibilidade do mouse <span id="vSens"></span><input type="range" id="setSens" min="0.2" max="3" step="0.05" /></label>
         <label class="field">Campo de visão <span id="vFov"></span><input type="range" id="setFov" min="60" max="95" step="1" /></label>
         <label class="check"><input type="checkbox" id="setInvert" /> Inverter eixo vertical</label>
-        <button id="btnTestSound">Testar som</button>
         <div class="set-extra"><button class="ghost small" id="btnSetCredits" data-go="credits">Créditos</button> <button class="ghost small" id="btnTestGame">Testar jogo</button></div>
         <button class="ghost" id="settingsBack">Voltar</button>
       </div>
@@ -154,6 +184,7 @@
           <li><kbd>Ctrl</kbd> segurar para agachar · <kbd>C</kbd> alterna agachar (use C se o navegador fechar a aba com Ctrl+W)</li>
           <li><kbd>Espaço</kbd> pular · <kbd>E</kbd> interagir · <kbd>F</kbd> lanterna liga/desliga · <kbd>Esc</kbd> pausa (o mundo continua!)</li>
         </ul>
+        <p class="touch-note"><b>No celular:</b> joystick à esquerda para andar, arraste o dedo no resto da tela para olhar; botões <b>USAR</b> (abrir/pegar/ler), <b>CORRER</b>, <b>AGACHAR</b>, <b>PULAR</b>, <b>LUZ</b> (lanterna), pausa e ajuda. Mude lugar e tamanho em Configurações › Editar controles de toque.</p>
         <h3>As três fases (na mesma partida)</h3>
         <p>Só existe <b>uma chave por vez</b> na casa. Colocou na porta: tudo apaga para todos, aparece a próxima fase e uma nova chave surge em outro lugar. A 3ª chave abre a porta: fuja!</p>
         <p><b>Barra de detecção:</b> o olho no alto da tela enche (branco → vermelho) enquanto ela te vê se mexer — mais rápido perto, correndo ou com a lanterna nela. Pare e ela esvazia devagar. Se encher, ela te persegue.</p>
@@ -173,7 +204,7 @@
         <p><b>Criação, direção, conceito, história, personagens, mecânicas e design:</b> Gabriel (Bandock).</p>
         <p><b>Engine:</b> EVA ENGINE, criada por Gabriel (Bandock).</p>
         <p><b>Assistência de IA:</b> programação e criação de modelos com auxílio de ferramentas de inteligência artificial, entre elas a EVA (Entidade Virtual Adaptativa), assistente pessoal de IA criada por Gabriel e integrada à EVA ENGINE.</p>
-        <p>Bibliotecas de terceiros: three.js (MIT) · ws (MIT) · Vite (MIT) · Electron (MIT) · electron-builder (MIT) · NSIS (zlib). Fontes nas artes do instalador: Creepster, IM Fell English SC e Cinzel (SIL OFL 1.1), Special Elite (Apache 2.0). O jogo em si usa só fontes do sistema.</p>
+        <p>Bibliotecas de terceiros: three.js (MIT) · ws (MIT) · Vite (MIT) · Electron (MIT) · electron-builder (MIT) · Capacitor (MIT, app Android) · NSIS (zlib). Fontes nas artes do instalador: Creepster, IM Fell English SC e Cinzel (SIL OFL 1.1), Special Elite (Apache 2.0). O jogo em si usa só fontes do sistema.</p>
         <p>Modelos, texturas, música e efeitos sonoros do jogo são gerados por código — nenhum recurso de terceiros é baixado ou embutido.</p>
         <p class="credits-actions"><button id="btnOfficialFiles">Arquivos oficiais do jogo</button> <a class="btn ghost small" href="THIRD_PARTY_LICENSES.md" target="_blank" rel="noopener">Licenças de terceiros</a></p>
         <button class="ghost" data-go="menu">Voltar</button>
@@ -234,11 +265,54 @@
       <div id="vignette"></div>
       <!-- v1.1: cartão de controles (aparece no início; H mostra/esconde) -->
       <div id="controlsCard" class="hidden"><b>CONTROLES</b>
-        <div><kbd>W A S D</kbd> andar · <kbd>Mouse</kbd> olhar</div><div><kbd>Shift</kbd> correr · <kbd>C</kbd> agachar · <kbd>Espaço</kbd> pular</div>
-        <div><kbd>E</kbd> abrir / pegar / ler · <kbd>F</kbd> lanterna</div><div><kbd>Esc</kbd> pausa · <kbd>H</kbd> esconder esta ajuda</div>
+        <div class="mouse-only"><div><kbd>W A S D</kbd> andar · <kbd>Mouse</kbd> olhar</div><div><kbd>Shift</kbd> correr · <kbd>C</kbd> agachar · <kbd>Espaço</kbd> pular</div>
+        <div><kbd>E</kbd> abrir / pegar / ler · <kbd>F</kbd> lanterna</div><div><kbd>Esc</kbd> pausa · <kbd>H</kbd> esconder esta ajuda</div></div>
+        <div class="touch-only"><div><kbd>Joystick</kbd> andar · <kbd>arrastar</kbd> olhar</div><div><kbd>CORRER</kbd> · <kbd>AGACHAR</kbd> · <kbd>PULAR</kbd> liga/usa</div>
+        <div><kbd>USAR</kbd> abrir / pegar / ler · <kbd>LUZ</kbd> lanterna</div><div><kbd>II</kbd> pausa · <kbd>?</kbd> esta ajuda</div></div>
         <p>Ache as 3 chaves e coloque na porta de saída. A barra com o olho mostra quanto ela já te viu: se encher, ela vem.</p></div>
     </div>
-    <div id="clickToPlay" class="overlay hidden"><div><h2>Clique para jogar</h2><p>W A S D andar · Mouse olhar · Shift correr · Ctrl/C agachar · E interagir · F lanterna · Esc pausa</p></div></div>
+    <!-- v1.3: controles de toque (celular/tablet) -->
+    <div id="touchUI" class="hidden"></div>
+    <div id="clickToPlay" class="overlay hidden"><div><h2 class="mouse-only">Clique para jogar</h2><h2 class="touch-only">Toque para jogar</h2><p class="mouse-only">W A S D andar · Mouse olhar · Shift correr · Ctrl/C agachar · E interagir · F lanterna · Esc pausa</p><p class="touch-only">Joystick à esquerda para andar · arraste o dedo na tela para olhar · USAR abre, pega e lê</p></div></div>
+    <!-- v1.3: celular em pé durante a partida -->
+    <div id="rotateHint" aria-hidden="true"><div><div class="rot-phone"></div><p>Gire o celular para jogar deitado</p></div></div>
+    <!-- v1.3: editor dos controles de toque -->
+    <div id="touchEditor" class="hidden">
+      <div class="te-stage"></div>
+      <div class="te-bar">
+        <div class="te-head"><b class="te-title">EDITAR CONTROLES</b><span class="te-sel"><span id="teSelName"></span></span></div>
+        <label class="te-size">Tamanho <span id="vTeSize"></span><input type="range" id="teSize" min="0.6" max="1.8" step="0.05" /></label>
+        <div class="te-btns"><button id="teSheetBtn">Ajustes</button><button id="teTest">Testar controles</button><button id="teReset" class="ghost">Restaurar padrão</button><button id="teCancel" class="ghost">Cancelar</button><button id="teSave" class="primary">Salvar</button></div>
+      </div>
+      <p class="te-tip">Arraste um botão para mudar o lugar. Toque nele e use “Tamanho”.</p>
+      <pre id="teReadout"></pre>
+      <div class="te-sheet hidden">
+        <div class="row between"><b>AJUSTES DO TOQUE</b><button id="teSheetClose" class="ghost small">Fechar</button></div>
+        <label class="field">Opacidade dos botões <span id="vTeOpacity"></span><input type="range" id="teOpacity" min="0.15" max="1" step="0.05" /></label>
+        <label class="field">Sensibilidade do olhar — horizontal (X) <span id="vTeSensX"></span><input type="range" id="teSensX" min="0.2" max="3" step="0.05" /></label>
+        <label class="field">Sensibilidade do olhar — vertical (Y) <span id="vTeSensY"></span><input type="range" id="teSensY" min="0.2" max="3" step="0.05" /></label>
+        <label class="field">Zona morta do joystick <span id="vTeDead"></span><input type="range" id="teDead" min="0" max="0.5" step="0.01" /></label>
+        <label class="check"><input type="checkbox" id="teInvert" /> Inverter eixo vertical (Y)</label>
+        <label class="check"><input type="checkbox" id="teVibrate" /> Vibração ao tocar nos botões</label>
+      </div>
+    </div>
+    <!-- v1.3: primeira configuração (app Android e celular) -->
+    <div id="firstRun" class="overlay hidden"><div class="panel fr-box">
+      <div class="fr-eye" aria-hidden="true"><i></i></div>
+      <h2>Antes de começar</h2>
+      <p class="hint">Escolha a qualidade gráfica. Dá para mudar depois em Configurações.</p>
+      <div class="fr-grid" id="frPresets">
+        <button data-q="auto" class="on"><b>Automático</b><span>recomendado — o jogo escolhe e ajusta</span></button>
+        <button data-q="low"><b>Baixo</b><span>celulares mais simples, bateria</span></button>
+        <button data-q="medium"><b>Médio</b><span>sombras e brilho</span></button>
+        <button data-q="high"><b>Alto</b><span>aparelhos potentes</span></button>
+      </div>
+      <p class="hint" id="frDetected"></p>
+      <label class="check"><input type="checkbox" id="frFps30" /> Limitar a 30 FPS (esquenta menos e economiza bateria)</label>
+      <div class="row fr-actions"><button id="frTest">Testar controles</button><button id="frDone" class="primary">Começar</button></div>
+    </div></div>
+    <!-- v1.3: abertura do app (olho abrindo no escuro) -->
+    <div id="appSplash" class="hidden" aria-hidden="true"><div class="sp-eye"><div class="sp-lid top"></div><div class="sp-iris"><i></i></div><div class="sp-lid bottom"></div></div><div class="sp-title">NÃO SE MEXA!</div><div class="sp-sub">ela enxerga quem se move</div></div>
     <!-- v1.1: servidor online acordando (página fora do servidor do jogo, ex.: itch.io) -->
     <div id="srvWake" class="overlay hidden"><div><div class="spinner"></div><h2>Acordando o servidor…</h2><p class="hint">(até 1 min na primeira vez)</p><p class="hint" id="srvWakeTry"></p></div></div>
     <!-- v1.1: modal genérico (confirmações) -->
@@ -246,7 +320,7 @@
     <div id="pause" class="overlay hidden"><div class="panel"><h2>Pausa</h2><p class="hint">O mundo compartilhado continua — a criatura não para.</p><button id="btnResume" class="primary">Continuar</button><button id="btnPauseSettings">Configurações</button><button id="btnQuit" class="ghost">Sair da partida</button></div></div>
     <div id="death" class="overlay red hidden"><div><h1 class="big">VOCÊ FOI ENCONTRADO</h1><p id="deathInfo"></p><button id="btnSpectate" class="primary">Observar sobreviventes</button><button id="btnDeathMenu" class="ghost">Voltar ao menu</button></div></div>
     <div id="escaped" class="overlay hidden"><div><h1 class="big">VOCÊ ESCAPOU</h1><p>Aguardando o resultado dos colegas…</p><button id="btnEscSpectate" class="primary">Observar colegas</button></div></div>
-    <div id="end" class="overlay hidden"><div class="panel"><h1 class="big" id="endTitle"></h1><div id="endInfo"></div><div class="row"><button id="btnAgain" class="primary">Jogar novamente</button><button id="btnNext">Próxima fase</button><button id="btnEndLobby">Voltar à sala</button><button id="btnEndMenu" class="ghost">Voltar ao menu</button></div><p class="hint" id="endHint"></p></div></div>
+    <div id="end" class="overlay hidden"><div class="panel"><h1 class="big" id="endTitle"></h1><div id="endInfo"></div><div class="row"><button id="btnAgain" class="primary">Jogar novamente</button><button id="btnNext">Avançar de fase</button><button id="btnEndLobby">Voltar à sala</button><button id="btnEndMenu" class="ghost">Voltar ao menu</button></div><p class="hint" id="endHint"></p></div></div>
     <div id="reconnecting" class="overlay hidden"><div><div class="spinner"></div><h2>Conexão perdida — reconectando…</h2><p class="hint">A partida continua no servidor. Tentando voltar à mesma sala.</p></div></div>
     <div id="disconnected" class="overlay red hidden"><div><h1 class="big">SERVIDOR DESCONECTADO</h1><p id="dcMsg">Não foi possível falar com o servidor. A partida não está mais sincronizada.</p><button id="btnDcMenu" class="primary">Voltar ao menu</button></div></div>
     <div id="diag" class="hidden">

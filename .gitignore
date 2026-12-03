@@ -9,3 +9,8 @@ work/
 *.log
 .DS_Store
 dist-itch/
+mobile/node_modules/
+mobile/www/
+*.p12
+*.jks
+*.keystore

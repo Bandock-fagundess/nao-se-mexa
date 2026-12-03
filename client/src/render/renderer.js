@@ -20,6 +20,7 @@ import { SMAAPass } from 'three/examples/jsm/postprocessing/SMAAPass.js';
 import { FXAAShader } from 'three/examples/jsm/shaders/FXAAShader.js';
 import { FullScreenQuad } from 'three/examples/jsm/postprocessing/Pass.js';
 import { LIGHTING } from '../../../shared/config.js';
+import { resolveQuality, lowerTier } from './quality.js';
 
 // cap = máximo de pixels da imagem 3D (antes do upscale); minScale = menor escala que a resolução dinâmica usa
 export const QUALITY = {
@@ -33,10 +34,10 @@ export const MAX_RES = { '1080': 1080, '1440': 1440, '2160': 2160, native: 0 };
 
 // Upscale Catmull-Rom (5 leituras bilineares, versão otimizada) + anti-anel + nitidez RCAS, num passe só.
 const UpscaleShader = {
-  uniforms: { tSrc: { value: null }, uSrcSize: { value: new THREE.Vector2(1, 1) }, uDstSize: { value: new THREE.Vector2(1, 1) }, uSharp: { value: 0.5 } },
+  uniforms: { tSrc: { value: null }, uSrcSize: { value: new THREE.Vector2(1, 1) }, uDstSize: { value: new THREE.Vector2(1, 1) }, uSharp: { value: 0.5 }, uCheap: { value: 0 } },
   vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`,
   fragmentShader: `precision highp float;
-    uniform sampler2D tSrc; uniform vec2 uSrcSize; uniform vec2 uDstSize; uniform float uSharp; varying vec2 vUv;
+    uniform sampler2D tSrc; uniform vec2 uSrcSize; uniform vec2 uDstSize; uniform float uSharp; uniform float uCheap; varying vec2 vUv;
     // bicúbico Catmull-Rom com 5 leituras bilineares (cantos ignorados: diferença invisível)
     vec3 catmull(vec2 uv){
       vec2 sp = uv * uSrcSize; vec2 tc = floor(sp - 0.5) + 0.5; vec2 f = sp - tc;
@@ -56,6 +57,8 @@ const UpscaleShader = {
       return clamp(c, min(min(a, b), min(e, g)), max(max(a, b), max(e, g)));
     }
     void main(){
+      // v1.3: celular no Baixo — ampliação bilinear simples (1 leitura por pixel em vez de ~10)
+      if (uCheap > 0.5) { gl_FragColor = vec4(texture2D(tSrc, vUv).rgb, 1.0); return; }
       vec2 px = 1.0 / uDstSize;
       vec3 e = catmull(vUv);
       if (uSharp <= 0.001) { gl_FragColor = vec4(e, 1.0); return; }
@@ -76,7 +79,9 @@ export class Renderer {
   constructor(container, settings) {
     this.container = container;
     this.settings = settings;
-    this.q = QUALITY[settings.quality] || QUALITY.medium;
+    // v1.3: predefinição + ajustes individuais (render/quality.js); 'auto' detecta o aparelho
+    this.autoTier = null;
+    this.q = resolveQuality(settings, this.autoTier);
     // antialias do canvas desligado: a cena vai para alvos de render (o MSAA do canvas não pegava nada) e o AA é FXAA/SMAA
     const r = this.renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance', preserveDrawingBuffer: !!settings.preserve });
     r.outputColorSpace = THREE.SRGBColorSpace;
@@ -91,7 +96,7 @@ export class Renderer {
     this.scene.fog = new THREE.FogExp2(LIGHTING.fog.color, LIGHTING.fog.density[1]);
     // v4: far 120 → 50 m. Com a névoa exp² 0,05 nada além de ~35 m aparece (fator < 5%), e os pedaços
     // da casa mais longe que isso deixam de ser desenhados (recorte por frustum).
-    this.camera = new THREE.PerspectiveCamera(settings.fov || 72, 1, 0.04, 50);
+    this.camera = new THREE.PerspectiveCamera(settings.fov || 72, 1, 0.04, this.q.far || 50);
     this.scene.add(this.camera);
     this.handScene = new THREE.Scene();
     // v9b: quase sem luz ambiente — sem lanterna só se adivinham as formas por perto
@@ -142,10 +147,12 @@ export class Renderer {
   applySettings(settings) {
     const prevQ = this.q;
     this.settings = settings;
-    this.q = QUALITY[settings.quality] || QUALITY.medium;
+    if (settings.quality !== 'auto') this.autoTier = null;
+    this.q = resolveQuality(settings, this.autoTier);
     this.renderer.shadowMap.enabled = this.q.shadows;
     this.camera.fov = settings.fov || 72; this.handCam.fov = this.camera.fov;
-    if (prevQ !== this.q) { this.composer.dispose?.(); this.buildComposer(); this.renderer.shadowMap.needsUpdate = true; this.onQualityChange && this.onQualityChange(this.q); }
+    this.camera.far = this.q.far || 50;
+    if (qKey(prevQ) !== qKey(this.q)) { this.composer.dispose?.(); this.buildComposer(); this.renderer.shadowMap.needsUpdate = true; this.onQualityChange && this.onQualityChange(this.q); }
     if (!settings.dynRes) this.scale = settings.resScale || 1;
     this.dyn.ceilT = 0; this.dyn.ceilHold = 7.5; this.dyn.sinceChange = 0; // configuração mudou: pode testar de novo
     this.resize();
@@ -153,7 +160,7 @@ export class Renderer {
   // resolução de saída (canvas) e a maior resolução de render permitida pelo preset
   outputSize() {
     const cw = this.container.clientWidth || window.innerWidth, ch = this.container.clientHeight || window.innerHeight;
-    const dpr = window.devicePixelRatio || 1;
+    const dpr = this.q.dpr ? Math.min(window.devicePixelRatio || 1, this.q.dpr) : (window.devicePixelRatio || 1); // v1.3: densidade de pixels
     let w = Math.round(cw * dpr), h = Math.round(ch * dpr);
     const capH = MAX_RES[this.settings.maxRes] || 0;
     if (capH && h > capH) { w = Math.round(w * capH / h); h = capH; }
@@ -210,6 +217,12 @@ export class Renderer {
     D.sinceUp += 0.5; D.sinceChange += 0.5;
     let s = this.scale;
     if (D.ceilT > 0) D.ceilT -= 0.5;
+    // v1.3: Automático — já na menor resolução e ainda lento por ~4 s: desce um degrau (Alto → Médio → Baixo)
+    if (this.q.auto && s <= minS + 1e-6 && avg > target * 1.25) {
+      D.slowT = (D.slowT || 0) + 0.5;
+      const lt = D.slowT >= 4 && lowerTier(this.q.tier);
+      if (lt) { D.slowT = 0; this.autoTier = lt; this.scale = Math.max(this.scale, 0.8); this.applySettings(this.settings); console.info('[gráficos] Automático desceu para', lt); return; }
+    } else D.slowT = 0;
     if (avg > target * 1.1) {
       if (D.sinceUp < 3) {
         // a subida que acabamos de fazer não coube: volta um degrau e marca um "teto" que só é testado de novo
@@ -241,7 +254,8 @@ export class Renderer {
     const r = this.renderer;
     this.upMat.uniforms.tSrc.value = this.composer.readBuffer.texture;
     const sh = this.settings.sharpness ?? 0.5;
-    this.upMat.uniforms.uSharp.value = sh;
+    this.upMat.uniforms.uSharp.value = this.q.cheapUpscale ? 0 : sh;
+    this.upMat.uniforms.uCheap.value = this.q.cheapUpscale && this.rw <= this.out.w ? 1 : 0;
     r.setRenderTarget(null);
     this.upQuad.render(r);
     // estatísticas para o painel F3
@@ -250,8 +264,13 @@ export class Renderer {
     if (now - F.t >= 500) { this.frameStats.fps = F.n * 1000 / (now - F.t); this.frameStats.ms = (now - F.t) / F.n; F.t = now; F.n = 0; }
     this.frameStats.calls = calls; this.frameStats.tris = tris;
   }
-  stats() { return { ...this.frameStats, rw: this.rw, rh: this.rh, ow: this.out.w, oh: this.out.h, scale: this.rw / this.out.w, dyn: !!this.settings.dynRes }; }
+  stats() { return { ...this.frameStats, rw: this.rw, rh: this.rh, ow: this.out.w, oh: this.out.h, scale: this.rw / this.out.w, dyn: !!this.settings.dynRes, tier: this.q.tier, auto: this.q.auto }; }
+  // v1.3: resumo da configuração efetiva (painel de FPS, testes)
+  get effective() { const q = this.q; return { tier: q.tier, auto: q.auto, dpr: q.dpr, shadows: q.shadows, bloom: q.bloom, ssao: q.ssao, aa: q.aa, lights: q.lights, far: q.far, fogMul: q.fogMul, cheap: !!q.cheapUpscale }; }
 }
+
+// chave do que exige recriar o pós-processamento/sombras quando muda
+function qKey(q) { return q ? [q.tier, q.shadows, q.shadowSize, q.bloom, q.ssao, q.aa, q.lights, q.cap].join('|') : ''; }
 
 // Cone volumétrico barato (aditivo) para o feixe da lanterna
 export function makeBeamCone(length = 7.5, angle = 0.4, strength = 0.07, color = 0xe6eeff) {

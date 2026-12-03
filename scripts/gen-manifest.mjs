@@ -112,7 +112,7 @@ function fromLock(base, lockFile, scope) {
   }
   return out;
 }
-const all = [...fromLock('.', 'package-lock.json', 'jogo (web/servidor)'), ...fromLock('desktop', 'desktop/package-lock.json', 'app de PC')];
+const all = [...fromLock('.', 'package-lock.json', 'jogo (web/servidor)'), ...fromLock('desktop', 'desktop/package-lock.json', 'app de PC'), ...fromLock('mobile', 'mobile/package-lock.json', 'app Android')];
 // pacotes que vão DENTRO do jogo distribuído (texto completo da licença obrigatório)
 const SHIPPED = [
   { name: 'three', scope: 'jogo (web/servidor)', why: 'renderização 3D (incluído no código do cliente)' },
@@ -120,9 +120,15 @@ const SHIPPED = [
   { name: 'vite', scope: 'jogo (web/servidor)', why: 'empacotador; pequenos trechos de runtime vão no cliente' },
   { name: 'electron', scope: 'app de PC', why: 'app de PC (Chromium + Node.js; as licenças do Chromium vão junto em LICENSES.chromium.html)' },
   { name: 'ws', scope: 'app de PC', why: 'servidor embutido no app de PC' },
+  // v1.3: app Android (Capacitor, licença MIT — textos copiados em mobile/licenses/ para o build sem node_modules)
+  { name: '@capacitor/core', scope: 'app Android', why: 'app Android: ponte entre o jogo (WebView) e o Android', lic: 'mobile/licenses/capacitor-core-LICENSE.txt' },
+  { name: '@capacitor/android', scope: 'app Android', why: 'app Android: projeto nativo (WebView, ciclo de vida)', lic: 'mobile/licenses/capacitor-android-LICENSE.txt' },
+  { name: '@capacitor/haptics', scope: 'app Android', why: 'app Android: vibração dos botões de toque', lic: 'mobile/licenses/capacitor-haptics-LICENSE.txt' },
+  { name: '@capacitor/splash-screen', scope: 'app Android', why: 'app Android: tela de abertura nativa', lic: 'mobile/licenses/capacitor-splash-screen-LICENSE.txt' },
 ];
 const TOOLS = [
   { name: 'electron-builder', why: 'empacota o app de PC' },
+  { name: '@capacitor/cli', why: 'gera/sincroniza o projeto Android (só no build)' },
 ];
 const EXTRA = [
   { name: 'NSIS (Nullsoft Scriptable Install System)', version: '3.x', license: 'zlib/libpng (partes bzip2/CPL)', author: 'Nullsoft e colaboradores', repo: 'https://nsis.sourceforge.io/License', why: 'instalador do Windows (o stub do NSIS vai dentro do NaoSeMexa-Setup.exe)' },
@@ -132,12 +138,12 @@ const EXTRA = [
   { name: 'Fonte Cinzel', version: '', license: 'SIL Open Font License 1.1', author: 'Natanael Gama', repo: 'https://fonts.google.com/specimen/Cinzel', why: 'texto das artes do instalador' },
 ];
 const pick = (name, scope) => all.find(p => p.name === name && (!scope || p.scope === scope));
-const shipped = SHIPPED.map(s => { const p = pick(s.name, s.scope); return p ? { ...p, why: s.why, text: licText(p.dir) } : null; }).filter(Boolean);
+const shipped = SHIPPED.map(s => { const p = pick(s.name, s.scope) || (s.lic && existsSync(join(ROOT, s.lic)) ? { name: s.name, version: '8.x', license: 'MIT', author: 'Ionic (Drifty Co.)', repo: 'https://github.com/ionic-team/capacitor', scope: s.scope, dir: '' } : null); return p ? { ...p, why: s.why, text: licText(p.dir) || (s.lic && existsSync(join(ROOT, s.lic)) ? readFileSync(join(ROOT, s.lic), 'utf8') : null) } : null; }).filter(Boolean);
 const credits = {
   generated: new Date().toISOString(),
   authorship: {
     design: 'Criação, direção, conceito, história, personagens, mecânicas e design: Gabriel (Bandock)',
-    production: 'Desenvolvido na EVA ENGINE, criada por Gabriel (Bandock). Programação e criação de modelos feitas por Gabriel com auxílio de ferramentas de inteligência artificial, entre elas a EVA (Entidade Virtual Adaptativa), assistente pessoal de IA que ele cria desde o início da faculdade de Inteligência Artificial e que está integrada à EVA ENGINE',
+    production: 'Desenvolvido na EVA ENGINE, criada por Gabriel (Bandock). Programação e criação de modelos feitas com auxílio de ferramentas de inteligência artificial, sob a direção de Gabriel, entre elas a EVA (Entidade Virtual Adaptativa), assistente pessoal de IA que ele cria desde o início da faculdade de Inteligência Artificial e que está integrada à EVA ENGINE',
   },
   assetsNote: 'O jogo (navegador e app) não usa fontes, imagens, modelos ou sons de terceiros: modelos, texturas, música e efeitos são gerados por código. Fontes do sistema (Georgia, Arial/Helvetica, monospace). As fontes abaixo aparecem só nas artes do instalador.',
   main: [
@@ -148,7 +154,7 @@ const credits = {
   all: all.map(({ dir, ...p }) => p),
 };
 writeFileSync(join(PUB, 'credits.json'), JSON.stringify(credits));
-let md = `# NÃO SE MEXA! — Licenças de terceiros\n\nGerado automaticamente por \`scripts/gen-manifest.mjs\` a partir de \`package-lock.json\` e \`desktop/package-lock.json\` em ${credits.generated}.\n\n`;
+let md = `# NÃO SE MEXA! — Licenças de terceiros\n\nGerado automaticamente por \`scripts/gen-manifest.mjs\` a partir de \`package-lock.json\`, \`desktop/package-lock.json\` e \`mobile/package-lock.json\` em ${credits.generated}.\n\n`;
 md += `## Autoria\n\n- ${credits.authorship.design}\n- ${credits.authorship.production}\n\n${credits.assetsNote}\n\n`;
 md += `## Principais componentes\n\n| Componente | Versão | Licença | Autor | Onde | Repositório |\n|---|---|---|---|---|---|\n`;
 for (const p of credits.main) md += `| ${p.name} | ${p.version || ''} | ${p.license} | ${p.author || ''} | ${p.why} | ${p.repo || ''} |\n`;

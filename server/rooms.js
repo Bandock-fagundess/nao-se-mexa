@@ -8,6 +8,8 @@ import { MAX_PLAYERS, NET, PHASES, SERVER, MAX_PHASE } from '../shared/config.js
 const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const send = (ws, msg) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg)); };
 const cleanName = (n) => String(n || 'Jogador').replace(/[<>&"']/g, '').trim().slice(0, 16) || 'Jogador';
+// v1.3: tipo de aparelho (opcional, só para o ícone no lobby). Qualquer outro valor/ausente = sem ícone (clientes antigos).
+const cleanDev = (d) => (d === 'pc' || d === 'mobile') ? d : undefined;
 
 export class RoomManager {
   constructor({ tickMs = 50 } = {}) {
@@ -87,7 +89,7 @@ export class RoomManager {
   roomInfo(room) {
     return {
       code: room.code, hostId: room.hostId, phase: room.phase, state: room.state, test: room.test, solo: room.solo, nextSeed: room.test ? room.nextSeed : undefined,
-      players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, ready: p.ready, connected: p.connected, isHost: p.id === room.hostId, slot: p.slot, look: p.look })),
+      players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, ready: p.ready, connected: p.connected, isHost: p.id === room.hostId, slot: p.slot, look: p.look, ...(p.dev ? { dev: p.dev } : {}) })),
       max: MAX_PLAYERS,
     };
   }
@@ -103,12 +105,12 @@ export class RoomManager {
     }
   }
   broadcastRoom(room) { this.broadcast(room, { t: 'room', room: this.roomInfo(room) }); }
-  addPlayer(room, conn, name, look) {
+  addPlayer(room, conn, name, look, dev) {
     const id = 'p' + crypto.randomBytes(4).toString('hex');
     const token = crypto.randomBytes(16).toString('hex');
     // v7: vaga = menor índice livre na sala (define a cor padrão de quem não escolheu aparência — clientes antigos)
     const used = new Set([...room.players.values()].map(q => q.slot)); let slot = 0; while (used.has(slot)) slot++;
-    const p = { id, name: cleanName(name), token, ready: false, connected: true, conn, dcAt: null, slot, look: sanitizeLook(look) || defaultLook(slot) };
+    const p = { id, name: cleanName(name), token, ready: false, connected: true, conn, dcAt: null, slot, look: sanitizeLook(look) || defaultLook(slot), dev: cleanDev(dev) };
     room.players.set(id, p);
     conn.room = room; conn.pid = id;
     send(conn.ws, { t: 'joined', code: room.code, id, token, room: this.roomInfo(room) });
@@ -119,7 +121,7 @@ export class RoomManager {
     const code = this.newCode();
     const room = { code, players: new Map(), hostId: null, phase: (msg.test && PHASES[msg.phase]) ? msg.phase : 1, state: 'lobby', test: !!msg.test, solo, match: null, created: Date.now(), nextSeed: msg.seed && msg.test ? String(msg.seed).slice(0, 40) : null, diagAcc: 0, emptySince: null };
     this.rooms.set(code, room);
-    const p = this.addPlayer(room, conn, msg.name, msg.look);
+    const p = this.addPlayer(room, conn, msg.name, msg.look, msg.dev);
     room.hostId = p.id;
     this.broadcastRoom(room);
     if (solo) this.startMatch(room);
@@ -133,7 +135,7 @@ export class RoomManager {
     const active = [...room.players.values()].filter(p => p.connected || p.dcAt);
     if (active.length >= MAX_PLAYERS) return send(conn.ws, { t: 'error', msg: 'Sala cheia (máximo ' + MAX_PLAYERS + ').' });
     if (conn.room) this.leave(conn);
-    this.addPlayer(room, conn, msg.name, msg.look);
+    this.addPlayer(room, conn, msg.name, msg.look, msg.dev);
     this.broadcastRoom(room);
   }
   resume(conn, msg) {

@@ -73,13 +73,14 @@ export class Game {
     { const sh = this.spot.shadow, up = sh.updateMatrices.bind(sh); sh.updateMatrices = (light) => { const d = light.distance; light.distance = Math.min(d || 18, 18); up(light); light.distance = d; }; }
     this.R.scene.add(this.spot); this.R.scene.add(this.spot.target);
     this.beam = makeBeamCone(7.5, 0.34, FL.beamStrength, FL.beamColor); this.R.scene.add(this.beam);
-    this.R.onQualityChange = (q) => { this.spot.castShadow = q.shadows; this.spot.map = q.shadows ? this.flCookie : null; this.spot.shadow.mapSize.set(q.shadowSize, q.shadowSize); if (this.spot.shadow.map) { this.spot.shadow.map.dispose(); this.spot.shadow.map = null; } };
-    // lanternas dos colegas (luzes fixas reaproveitadas)
-    this.remoteSpots = [0, 1, 2].map(() => { const s = new THREE.SpotLight(FL.color, 0, 30, FL.angle, FL.penumbra, FL.decay); this.R.scene.add(s); this.R.scene.add(s.target); const c = makeBeamCone(6, 0.34, FL.beamStrength * 0.75, FL.beamColor); c.visible = false; this.R.scene.add(c); return { s, c }; });
+    this.R.onQualityChange = (q) => { if (q.lights !== this.pool.lights.length) this.setLightCount(q.lights); this.spot.castShadow = q.shadows; this.spot.map = q.shadows ? this.flCookie : null; this.spot.shadow.mapSize.set(q.shadowSize, q.shadowSize); if (this.spot.shadow.map) { this.spot.shadow.map.dispose(); this.spot.shadow.map = null; } };
+    // lanternas dos colegas (luzes fixas reaproveitadas). v1.3: só uma luz por colega de verdade (solo = nenhuma luz extra no shader)
+    this.remoteSpots = Array.from({ length: Math.max(0, Math.min(2, Object.keys(this.names || {}).length - 1)) }, () => { const s = new THREE.SpotLight(FL.color, 0, 30, FL.angle, FL.penumbra, FL.decay); this.R.scene.add(s); this.R.scene.add(s.target); const c = makeBeamCone(6, 0.34, FL.beamStrength * 0.75, FL.beamColor); c.visible = false; this.R.scene.add(c); return { s, c }; });
     this.mates = new Map(); this.snaps = [];
     // espectador: luz de preenchimento suave em volta do colega observado (a figura inteira fica legível)
-    this.specFill = new THREE.PointLight(0xc4ccdc, 0, 7, 1.4); this.R.scene.add(this.specFill);
-    this.specRim = new THREE.PointLight(0x8090b0, 0, 5, 1.6); this.R.scene.add(this.specRim);
+    // v1.3: criadas só quando alguém vira espectador (luz com intensidade 0 ainda custa em todo pixel no celular)
+    this.specFill = null; this.specRim = null;
+    this._v1 = new THREE.Vector3(); this._v2 = new THREE.Vector3(); // vetores reaproveitados por quadro
     // estado
     const you = msg.you || { x: this.map.spawns[0].x, z: this.map.spawns[0].z, level: 1, yaw: Math.PI, alive: true, escaped: false };
     this.p = { x: you.x, z: you.z, level: you.level, y: LEVELS[you.level].y, yaw: you.yaw, pitch: 0, vx: 0, vz: 0, crouchK: 0, jumpY: 0, vy: 0, grounded: true, stamina: PLAYER.staminaMax, exhausted: false, alive: you.alive !== false, escaped: !!you.escaped, fl: true, jumps: 0, lands: 0, stepAcc: 0, bob: 0 };
@@ -98,7 +99,7 @@ export class Game {
   }
   dispose() {
     if (this.detect) this.detect.dispose();
-    this.R.scene.remove(this.view.root, this.cr.root, this.spot, this.spot.target, this.beam, this.specFill, this.specRim);
+    this.R.scene.remove(this.view.root, this.cr.root, this.spot, this.spot.target, this.beam); if (this.specFill) this.R.scene.remove(this.specFill, this.specRim);
     const hf = document.getElementById('hFl'); if (hf) hf.style.display = '';
     const vg = document.getElementById('vignette'); if (vg) vg.style.opacity = '';
     for (const r of this.remoteSpots) this.R.scene.remove(r.s, r.s.target, r.c);
@@ -284,8 +285,10 @@ export class Game {
     if (active && !this.paused && (!this.frozen || wk > 0.8)) {
       const sens = 0.0022 * (st.sensitivity || 1);
       p.yaw -= m.x * sens; p.pitch -= m.y * sens * (st.invertY ? -1 : 1);
+      const tl = inp.takeTouchLook(); // v1.3: olhar arrastando o dedo (radianos)
+      p.yaw -= tl.x; p.pitch -= tl.y * (st.invertY ? -1 : 1);
       p.pitch = Math.max(-1.45, Math.min(1.45, p.pitch));
-    }
+    } else inp.takeTouchLook();
     // ----- movimento -----
     let speed = 0;
     if (active) {
@@ -367,7 +370,7 @@ export class Game {
     this.updateSpecFill(dt);
     // ----- visibilidade por andar / neblina -----
     for (let L = 0; L < 4; L++) this.view.levels[L].visible = Math.abs(L - camLevel) <= 1;
-    const fogD = (LIGHTING.fog.density[camLevel] ?? LIGHTING.fog.density[1]) * (p.fl && active ? (LIGHTING.flashlight.fogMul ?? 1) : 1); // v9b: névoa escura densa (config); v1.1: mais rala com a lanterna
+    const fogD = (LIGHTING.fog.density[camLevel] ?? LIGHTING.fog.density[1]) * (p.fl && active ? (LIGHTING.flashlight.fogMul ?? 1) : 1) * (R.q.fogMul || 1); // v9b: névoa escura densa (config); v1.1: mais rala com a lanterna
     R.scene.fog.density += (fogD - R.scene.fog.density) * Math.min(1, dt * 2);
     if (this.escapeCine) R.scene.fog.density = 0.035; // v1.2: cena da fuga do lado de fora — menos névoa
     // ----- luzes -----
@@ -839,8 +842,8 @@ export class Game {
       if (rs) {
         const on = sp.fl && sp.alive && !sp.escaped && v.root.visible;
         const yaw = lerpA(sa.yaw, sp.yaw, k), pitch = sp.pitch;
-        const dir = new THREE.Vector3(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
-        const pos = new THREE.Vector3(x + Math.cos(yaw) * 0.2, y + (sp.crouch ? 0.95 : 1.33), z - Math.sin(yaw) * 0.2).addScaledVector(dir, 0.5);
+        const dir = this._v1.set(-Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), -Math.cos(yaw) * Math.cos(pitch));
+        const pos = this._v2.set(x + Math.cos(yaw) * 0.2, y + (sp.crouch ? 0.95 : 1.33), z - Math.sin(yaw) * 0.2).addScaledVector(dir, 0.5);
         rs.s.intensity = on ? LIGHTING.flashlight.remoteIntensity : 0; rs.s.position.copy(pos); rs.s.target.position.copy(pos).addScaledVector(dir, 8);
         rs.c.visible = on; rs.c.position.copy(pos); rs.c.lookAt(rs.s.target.position); rs.c.rotateY(Math.PI);
       }
@@ -905,10 +908,16 @@ export class Game {
     cam.rotation.set(-0.25 + tp.pitch * 0.5, yaw, 0, 'YXZ');
     return tp.level;
   }
+  // v1.3: troca a quantidade de luminárias acesas ao mesmo tempo (Configurações › Qualidade das luzes)
+  setLightCount(n) {
+    for (const l of this.pool.lights) this.R.scene.remove(l.l);
+    this.pool = new LightPool(this.R.scene, n);
+  }
   updateSpecFill(dt) {
     const p = this.p;
     const tgt = (!p.alive || p.escaped) && this.spectate ? this.mates.get(this.spectate) : null;
     const want = tgt && tgt.v.root.visible ? 1 : 0;
+    if (!this.specFill) { if (!want) return; this.specFill = new THREE.PointLight(0xc4ccdc, 0, 7, 1.4); this.specRim = new THREE.PointLight(0x8090b0, 0, 5, 1.6); this.R.scene.add(this.specFill, this.specRim); }
     this.specK = (this.specK || 0) + (want - (this.specK || 0)) * Math.min(1, dt * 3);
     this.specFill.intensity = 5.5 * this.specK; this.specRim.intensity = 2.5 * this.specK;
     if (tgt) {
