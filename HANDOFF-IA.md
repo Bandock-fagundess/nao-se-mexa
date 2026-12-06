@@ -3,7 +3,7 @@ Atualizado: 29/11/2026 19:32 (Brasília)
 
 ## O que é
 Jogo 3D de terror/sobrevivência (Three.js + servidor Node com WebSocket), até 3 jogadores.
-Versão web (nao-se-mexa-krxo.onrender.com) e versão PC (Electron, servidor embutido).
+Versão web (nao-se-mexa-9uw8.onrender.com) e versão PC (Electron, servidor embutido).
 
 ## Estrutura do código (zip "nao-se-mexa-pc-1.0.0-fonte")
 - client/ — jogo no navegador (main.js menu/fluxo, game.js loop, render/* gráficos, audio/music, net.js rede)
@@ -38,7 +38,7 @@ provavelmente era sensível a tempo/carga).
   (só cor, sombra e `transform`), e a entrada `miIn` anima `opacity` + a propriedade CSS `translate` (separada de
   `transform`, então não briga com o deslocamento do hover). Regra `animation-delay: 0s` do hover removida.
 ### URL do servidor online trocada (pedido do Gabriel, 19:48)
-- `nao-se-mexa.onrender.com` → `nao-se-mexa-krxo.onrender.com` em: client/src/main.js (constantes ONLINE_ADDR/ONLINE_SITE,
+- `nao-se-mexa.onrender.com` → `nao-se-mexa-9uw8.onrender.com` em: client/src/main.js (constantes ONLINE_ADDR/ONLINE_SITE,
   linhas ~167-168), client/index.html (rótulo do botão Online), desktop/build/installer/installer.nsi (!define SITE),
   desktop/package.json (author.url, homepage), desktop/scripts/sign.mjs, README.md. RELATORIO.md ficou como histórico.
 ### 2. Visão da criatura menor (feito)
@@ -122,9 +122,9 @@ provavelmente era sensível a tempo/carga).
   sair). Áudio: explicação + botões para ouvir sons sintetizados. CSS #filesOverlay no style.css.
 ### Extra (pedido do Gabriel 19:59): botão de download + build itch.io (feito)
 - client/src/serverUrl.js (novo): ÚNICO lugar com o servidor online (`ONLINE_SITE`/`ONLINE_WS` =
-  nao-se-mexa-krxo.onrender.com), `STANDALONE` (build VITE_STANDALONE=1, host *.itch.zone/itch.io ou file:) e
+  nao-se-mexa-9uw8.onrender.com), `STANDALONE` (build VITE_STANDALONE=1, host *.itch.zone/itch.io ou file:) e
   `DOWNLOAD_WIN` (https://github.com/Bandock-fagundes/nao-se-mexa/releases/latest/download/NaoSeMexa-Setup.exe).
-- client/src/net.js: em STANDALONE o WebSocket padrão é wss://nao-se-mexa-krxo.onrender.com/ws e o health
+- client/src/net.js: em STANDALONE o WebSocket padrão é wss://nao-se-mexa-9uw8.onrender.com/ws e o health
   https://…/health (solo também). main.js: ensureNet acorda o servidor (fetch /health) e tenta conectar a cada 3 s por até
   90 s com o overlay `#srvWake` "Acordando o servidor… (até 1 min na primeira vez)"; convite no itch usa o link do site.
 - Menu: `#btnDownload` "⬇ Baixar para PC (Windows)" — só aparece fora do app de PC (window.desktop ausente).
@@ -157,7 +157,7 @@ provavelmente era sensível a tempo/carga).
 - Ajustes feitos pelo smoke: ícones emoji do explorador → símbolos (▸ ▾ ◦ §) porque não renderizam sem fonte emoji;
   barra some na hora ao morrer; apagão não é cortado se 'phase' e 'begin' chegam juntos (lag); lanterna 520→800 cd e
   fogMul 0,62→0,45; HUD da barra desceu para top 19% (não cobre o objetivo).
-- Build itch testado localmente: URL wss://nao-se-mexa-krxo.onrender.com/ws, overlay "Acordando o servidor…" e novas
+- Build itch testado localmente: URL wss://nao-se-mexa-9uw8.onrender.com/ws, overlay "Acordando o servidor…" e novas
   tentativas funcionam; a conexão real não pôde ser testada daqui (o proxy do sandbox bloqueia WebSocket externo).
 ### 11 (fim). Instalador gerado
 - dist-desktop/NaoSeMexa-Setup-1.1.0.exe (115,1 MB) + .sha256, refeito às ~20:25 depois dos ajustes do smoke test.
@@ -173,7 +173,7 @@ provavelmente era sensível a tempo/carga).
 
 
 ## Servidor online (29/11 19:47)
-- Novo: https://nao-se-mexa-krxo.onrender.com (Render grátis, conta gabrieleva655, workspace "Pelos e Patas", repo GitHub Bandock-fagundes/nao-se-mexa, branch main, autodeploy). O antigo nao-se-mexa.onrender.com está suspenso em outra conta.
+- Atual (06/12, v1.3.1): https://nao-se-mexa-9uw8.onrender.com (Render grátis, conta ligada ao GitHub Bandock-fagundess, repo Bandock-fagundess/nao-se-mexa, branch main, autodeploy). O anterior nao-se-mexa-krxo.onrender.com (repo antigo Bandock-fagundes) ficou na versão velha e não deve mais ser usado. O antigo nao-se-mexa.onrender.com está suspenso em outra conta.
 - Plano grátis dorme sem uso (~50 s para acordar).
 
 ## Acordo de papéis (29/11 19:49, palavras do Gabriel)
@@ -267,7 +267,7 @@ client/src/files.js (showEva). server/index.js serve .mp4 com Range. Obs.: os v�
 
 ## PENDENTE / ATENÇÃO
 1. PUBLICAR NO RENDER (OBRIGATÓRIO para o online e para a versão itch): a versão web (itch) conecta em
-   wss://nao-se-mexa-krxo.onrender.com/ws. O Render faz deploy automático do GitHub (Bandock-fagundes/nao-se-mexa, main).
+   wss://nao-se-mexa-9uw8.onrender.com/ws. O Render faz deploy automático do GitHub (Bandock-fagundes/nao-se-mexa, main).
    Eu NÃO tenho acesso de push: o Gabriel precisa subir este código para o GitHub (substituir os arquivos ou `git push` do
    repositório do zip). Sem isso, a versão do itch vai abrir com o servidor v1.1 (casas GEN 6 ≠ cliente GEN 7 → erro de
    mapa). O instalador de PC tem servidor embutido e funciona sozinho no solo/LAN.

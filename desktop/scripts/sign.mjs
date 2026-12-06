@@ -15,7 +15,7 @@ if (process.platform === 'win32') {
   r = spawnSync('signtool', ['sign', '/f', pfx, '/p', pass, '/fd', 'sha256', '/tr', TS, '/td', 'sha256', '/d', 'NÃO SE MEXA!', file], { stdio: 'inherit' });
 } else {
   const tmp = file + '.signed';
-  r = spawnSync('osslsigncode', ['sign', '-pkcs12', pfx, '-pass', pass, '-h', 'sha256', '-ts', TS, '-n', 'NÃO SE MEXA!', '-i', 'https://nao-se-mexa-krxo.onrender.com', '-in', file, '-out', tmp], { stdio: 'inherit' });
+  r = spawnSync('osslsigncode', ['sign', '-pkcs12', pfx, '-pass', pass, '-h', 'sha256', '-ts', TS, '-n', 'NÃO SE MEXA!', '-i', 'https://nao-se-mexa-9uw8.onrender.com', '-in', file, '-out', tmp], { stdio: 'inherit' });
   if (r.status === 0) fs.renameSync(tmp, file);
 }
 process.exit(r.status ?? 1);

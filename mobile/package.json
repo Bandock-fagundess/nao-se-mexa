@@ -1,6 +1,6 @@
 {
   "name": "nao-se-mexa-android",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "private": true,
   "description": "NÃO SE MEXA! — app Android (Capacitor) que empacota o jogo e conecta no servidor online",
   "scripts": {

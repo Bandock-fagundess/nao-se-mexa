@@ -18,7 +18,7 @@ no hall de entrada e fujam antes que **a criatura** toque em alguém (o toque ma
 - Objetivo na tela ("Encontre a chave 1/3"), cartão de controles (H), "Testar jogo" foi para Configurações,
   Créditos com **Arquivos oficiais do jogo** e **licenças de terceiros** (THIRD_PARTY_LICENSES.md, gerado no build).
 - Versão web: botão **Baixar para PC (Windows)**; build para o **itch.io**: `npm run build:itch` → `dist-itch/nao-se-mexa-web.zip`
-  (usa o servidor online `nao-se-mexa-krxo.onrender.com`, definido em `client/src/serverUrl.js`).
+  (usa o servidor online `nao-se-mexa-9uw8.onrender.com`, definido em `client/src/serverUrl.js`).
 
 ### Novidades da v2 (BETA)
 - **3 chaves por casa**, dentro de uma gaveta/porta específica de um móvel ou **sobre mesas**; mudam de lugar a cada partida.
@@ -176,7 +176,7 @@ Há um `NaoSeMexa-1.2.0-mac-x64.zip` **experimental e sem assinatura** (Intel; e
 ### Multiplayer no app
 Na tela **Jogar/Multiplayer** aparece o quadro **SERVIDOR DO MULTIPLAYER** (só no app; o site continua igual):
 - **Local (este PC)** — salas no servidor embutido (só quem está neste computador).
-- **Online (nao-se-mexa-krxo.onrender.com)** — salas no servidor da internet; amigos entram pelo app ou pelo site (o convite copiado é um link do site). Se o servidor gratuito estiver dormindo, a primeira conexão leva até ~1 minuto.
+- **Online (nao-se-mexa-9uw8.onrender.com)** — salas no servidor da internet; amigos entram pelo app ou pelo site (o convite copiado é um link do site). Se o servidor gratuito estiver dormindo, a primeira conexão leva até ~1 minuto.
 - **Hospedar na rede local** — este PC vira o servidor para a mesma rede Wi-Fi/cabo. O quadro mostra o endereço, ex. **`192.168.0.10:7777`** (porta 7777; se estiver ocupada, outra livre). Crie a sala normalmente e passe o endereço + código. Na primeira vez, o Windows pergunta sobre o firewall: marque **Redes privadas** e clique **Permitir acesso**.
 - **Entrar por IP** — digite o `IP:porta` do anfitrião, depois o código da sala em **Entrar em sala**.
 
@@ -223,5 +223,5 @@ Todos os modelos, texturas e sons são gerados por código — nenhum arquivo ex
 
 ## EVA ENGINE (em breve)
 
-O servidor também publica a pasta `public-eva/` em **`/eva/`** (ex.: https://nao-se-mexa-krxo.onrender.com/eva/).
+O servidor também publica a pasta `public-eva/` em **`/eva/`** (ex.: https://nao-se-mexa-9uw8.onrender.com/eva/).
 Por enquanto é só uma página "EVA ENGINE — em breve"; para publicar a engine, basta colocar o build estático dela nessa pasta.

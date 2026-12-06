@@ -1,7 +1,7 @@
-// NÃO SE MEXA! — service worker (PWA, v1.3.0).
+// NÃO SE MEXA! — service worker (PWA, v1.3.1).
 // Guarda os arquivos estáticos do jogo para abrir rápido e funcionar como app na tela inicial.
 // NÃO mexe na conexão do jogo: WebSocket (/ws), /health, vídeos (.mp4 com Range) e outros sites passam direto.
-const VERSION = 'nsm-1.3.0';
+const VERSION = 'nsm-1.3.1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(CORE)).catch(() => { }).then(() => self.skipWaiting()));

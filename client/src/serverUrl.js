@@ -1,6 +1,6 @@
 // v1.1: ÚNICO lugar com o endereço do servidor online (Render). Trocar aqui se o servidor mudar.
 // v1.3: configurável no build com VITE_SERVER_URL (ex.: VITE_SERVER_URL=https://meu-servidor.com) — usado pelo app Android.
-const DEFAULT_SITE = 'https://nao-se-mexa-krxo.onrender.com';
+const DEFAULT_SITE = 'https://nao-se-mexa-9uw8.onrender.com';
 export const ONLINE_SITE = String(import.meta.env.VITE_SERVER_URL || DEFAULT_SITE).replace(/\/+$/, '');
 export const ONLINE_WS = ONLINE_SITE.replace(/^http/i, 'ws');
 // Página servida FORA do servidor do jogo (build itch.io / app Android = VITE_STANDALONE=1, itch.zone/itch.io ou arquivo local)?

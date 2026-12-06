@@ -1,11 +1,11 @@
 {
   "name": "nao-se-mexa-desktop",
   "productName": "NÃO SE MEXA!",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "NÃO SE MEXA! — versão para PC",
   "author": {
     "name": "NÃO SE MEXA! Jogos",
-    "url": "https://nao-se-mexa-krxo.onrender.com"
+    "url": "https://nao-se-mexa-9uw8.onrender.com"
   },
   "license": "UNLICENSED",
   "private": true,
@@ -100,5 +100,5 @@
     }
   },
   "desktopName": "naosemexa.desktop",
-  "homepage": "https://nao-se-mexa-krxo.onrender.com"
+  "homepage": "https://nao-se-mexa-9uw8.onrender.com"
 }

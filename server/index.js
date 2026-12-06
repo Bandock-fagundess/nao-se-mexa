@@ -11,6 +11,9 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DIST = path.resolve(__dirname, '..', 'dist');
 // v2: pasta pública da EVA ENGINE, servida em /eva/ (fica no repositório; o build do Render não precisa mudar)
 const PUBLIC_EVA = path.resolve(__dirname, '..', 'public-eva');
+// v1.3.1: versão do jogo no /health (confirma qual build está no ar)
+let APP_VERSION = '?';
+try { APP_VERSION = JSON.parse(fs.readFileSync(path.resolve(__dirname, '..', 'package.json'), 'utf8')).version || '?'; } catch {}
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.svg': 'image/svg+xml', '.ico': 'image/x-icon', '.woff2': 'font/woff2', '.wasm': 'application/wasm', '.glb': 'model/gltf-binary', '.gltf': 'model/gltf+json', '.bin': 'application/octet-stream', '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.ogg': 'audio/ogg', '.wav': 'audio/wav', '.txt': 'text/plain; charset=utf-8', '.md': 'text/plain; charset=utf-8', '.webmanifest': 'application/manifest+json' };
 
 // /eva/... → arquivos de public-eva/ (pasta → index.html; arquivo inexistente → 404, sem cair no jogo)
@@ -35,7 +38,7 @@ export function createGameServer({ port = 0, host, dist = DIST, tickMs = 50, hea
     const url = new URL(req.url, 'http://x');
     if (url.pathname === '/health') {
       res.writeHead(200, { 'Content-Type': 'application/json', 'Access-Control-Allow-Origin': '*' }); // v1.1: build do itch.io acorda o servidor
-      return res.end(JSON.stringify({ ok: true, rooms: manager.rooms.size, players: manager.activePlayers, genVersion: GEN_VERSION, uptime: Math.round(process.uptime()) }));
+      return res.end(JSON.stringify({ ok: true, rooms: manager.rooms.size, players: manager.activePlayers, genVersion: GEN_VERSION, version: APP_VERSION, uptime: Math.round(process.uptime()) }));
     }
     if (url.pathname === '/eva' || url.pathname.startsWith('/eva/')) return serveEva(url, res);
     let file = path.normalize(path.join(dist, decodeURIComponent(url.pathname)));
